@@ -1,0 +1,10 @@
+[Unit]
+Description=CampusMart nightly reset (fresh shop container, smoke test)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=REPO=/opt/campusmart
+ExecStart=/usr/local/sbin/campusmart-maintain reset
+TimeoutStartSec=30min

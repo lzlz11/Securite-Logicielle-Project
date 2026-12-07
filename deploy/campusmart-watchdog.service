@@ -1,0 +1,10 @@
+[Unit]
+Description=CampusMart watchdog (recreate the shop if it is down or unhealthy)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=REPO=/opt/campusmart
+ExecStart=/usr/local/sbin/campusmart-maintain watchdog
+TimeoutStartSec=10min

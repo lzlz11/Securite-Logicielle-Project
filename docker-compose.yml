@@ -10,6 +10,17 @@ services:
     build: .
     image: campusmart:latest
     restart: unless-stopped
+    # A small init as PID 1 forwards signals, so a restart does not wait 10 s for a SIGKILL.
+    init: true
+    # Docker marks the shop unhealthy when it stops answering; deploy/campusmart-maintain.sh
+    # (run by campusmart-watchdog.timer in the VM) then recreates it. There is no curl in the image.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
     environment:
       # The root filesystem is read-only: everything that is written goes to the /tmp tmpfs.
       DB_FILE: /tmp/campusmart.db
