@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+<div class="score-head">
+  <div>
+    <h1>Score Board</h1>
+    <p class="muted">You found it! Each challenge hides a flag <code>CMCTF{...}</code>. Submit it below.</p>
+    <div class="flash success">Challenge 0 flag: <code><%= tutorialFlag %></code></div>
+  </div>
+  <div class="score">
+    <div class="score-num"><%= score %> / <%= maxScore %></div>
+    <div class="muted small"><%= solvedCount %> of <%= challenges.length %> solved</div>
+    <div class="bar"><span style="width: <%= Math.round(100 * score / maxScore) %>%"></span></div>
+  </div>
+</div>
+<table class="table scoreboard">
+  <tr><th>#</th><th>Challenge</th><th>Category</th><th>Difficulty</th><th>Points</th><th>Submit flag</th></tr>
+  <% challenges.forEach(c => { %>
+  <tr id="challenge-<%= c.id %>" class="<%= c.solved ? 'solved' : '' %>">
+    <td><%= c.id %></td>
+    <td>
+      <strong><%= c.name %></strong>
+      <div class="muted small"><%= c.description %></div>
+      <details class="small"><summary>Hint</summary><%= c.hint %></details>
+      <% if (result && result.id === c.id) { %>
+        <div class="flash <%= result.ok ? 'success' : 'error' %> small"><%= result.ok ? 'Correct flag!' : 'Wrong flag, try again.' %></div>
+      <% } %>
+    </td>
+    <td><%= c.category %></td>
+    <td class="stars"><%= '★'.repeat(c.difficulty) %><%= '☆'.repeat(3 - c.difficulty) %></td>
+    <td><%= c.points %></td>
+    <td>
+      <% if (c.solved) { %><span class="tag ok">Solved</span>
+      <% } else if (!c.available) { %><span class="tag">Coming soon</span>
+      <% } else { %>
+      <form method="post" action="/score-board" class="row">
+        <input type="hidden" name="challengeId" value="<%= c.id %>">
+        <input name="flag" placeholder="CMCTF{...}" required>
+        <button class="btn small">Submit</button>
+      </form>
+      <% } %>
+    </td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

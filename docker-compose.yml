@@ -1,0 +1,10 @@
+services:
+  campusmart:
+    build: .
+    image: campusmart:latest
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    # Flags can be overridden here, e.g.:
+    # environment:
+    #   - FLAG_0=CMCTF{...}

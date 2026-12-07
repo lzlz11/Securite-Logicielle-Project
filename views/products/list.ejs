@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<h1><% if (q) { %>Results for "<%= q %>"<% } else if (category) { %><%= category %><% } else { %>All products<% } %></h1>
+<div class="chips">
+  <a class="chip <%= !category ? 'active' : '' %>" href="/products">All</a>
+  <% categories.forEach(c => { %><a class="chip <%= c === category ? 'active' : '' %>" href="/products?category=<%= encodeURIComponent(c) %>"><%= c %></a><% }) %>
+</div>
+<% if (!products.length) { %><p class="muted">No products found.</p><% } %>
+<div class="grid">
+  <% products.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
+</div>
+<%- include('../partials/footer') %>

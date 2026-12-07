@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<h1>Your cart</h1>
+<% if (!lines.length) { %>
+  <p class="muted">Your cart is empty. <a href="/products">Go shopping</a>.</p>
+<% } else { %>
+<table class="table">
+  <tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Total</th></tr>
+  <% lines.forEach(l => { %>
+  <tr>
+    <td><a href="/products/<%= l.product.id %>"><%= l.product.name %></a></td>
+    <td><%= l.product.price.toFixed(2) %> €</td>
+    <td>
+      <form action="/cart/update" method="post" class="row">
+        <input type="hidden" name="productId" value="<%= l.product.id %>">
+        <input type="number" name="quantity" value="<%= l.quantity %>" min="0" class="qty">
+        <button class="btn small ghost">Update</button>
+      </form>
+    </td>
+    <td><%= (l.product.price * l.quantity).toFixed(2) %> €</td>
+  </tr>
+  <% }) %>
+  <tr><td colspan="3" class="right">Subtotal</td><td><%= subtotal.toFixed(2) %> €</td></tr>
+  <% if (coupon) { %><tr><td colspan="3" class="right">Coupon <%= coupon.code %> (-<%= coupon.discount %>%)</td><td>-<%= discount.toFixed(2) %> €</td></tr><% } %>
+  <tr class="total"><td colspan="3" class="right">Total</td><td><%= total.toFixed(2) %> €</td></tr>
+</table>
+<div class="cols">
+  <form action="/cart/coupon" method="post" class="panel">
+    <h3>Coupon</h3>
+    <div class="row"><input name="code" placeholder="e.g. WELCOME10"><button class="btn ghost">Apply</button></div>
+  </form>
+  <form action="/checkout" method="post" class="panel">
+    <h3>Checkout</h3>
+    <input name="note" placeholder="Delivery note (optional)">
+    <button class="btn">Pay <%= total.toFixed(2) %> € with my credit</button>
+  </form>
+</div>
+<% } %>
+<%- include('partials/footer') %>

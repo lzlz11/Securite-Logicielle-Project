@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<form method="post" action="/register" class="panel narrow">
+  <h1>Create an account</h1>
+  <% if (typeof error !== 'undefined') { %><div class="flash error"><%= error %></div><% } %>
+  <label>Username <input name="username" value="<%= typeof username !== 'undefined' ? username : '' %>" required></label>
+  <label>Email <input name="email" type="email" value="<%= typeof email !== 'undefined' ? email : '' %>" required></label>
+  <label>Password <input name="password" type="password" minlength="6" required></label>
+  <button class="btn">Register</button>
+</form>
+<%- include('../partials/footer') %>

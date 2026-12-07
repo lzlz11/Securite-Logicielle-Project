@@ -1,0 +1,8 @@
+<a class="card" href="/products/<%= p.id %>">
+  <img src="<%= p.image %>" alt="<%= p.name %>">
+  <div class="card-body">
+    <div class="muted small"><%= p.category %></div>
+    <div class="card-title"><%= p.name %></div>
+    <div class="price"><%= p.price.toFixed(2) %> €</div>
+  </div>
+</a>

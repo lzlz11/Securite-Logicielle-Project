@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<h1>Order #<%= order.id %></h1>
+<p class="muted"><%= order.created_at %> · <%= order.status %></p>
+<table class="table">
+  <tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Total</th></tr>
+  <% items.forEach(i => { %>
+  <tr><td><%= i.name %></td><td><%= i.unit_price.toFixed(2) %> €</td><td><%= i.quantity %></td><td><%= (i.unit_price * i.quantity).toFixed(2) %> €</td></tr>
+  <% }) %>
+  <tr class="total"><td colspan="3" class="right">Total paid</td><td><%= order.total.toFixed(2) %> €</td></tr>
+</table>
+<% if (order.note) { %><p><strong>Note:</strong> <%= order.note %></p><% } %>
+<%- include('../partials/footer') %>

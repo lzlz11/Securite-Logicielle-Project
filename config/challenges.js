@@ -1,0 +1,32 @@
+// Scoreboard challenge catalogue.
+// Only the SHA-256 of each flag is stored here, so reading this file through a
+// vulnerability does not leak every flag at once. Real flags: solutions/FLAGS.md
+module.exports = [
+  { id: 0, owner: '-', category: 'Tutorial', difficulty: 1, name: 'Find the Scoreboard',
+    description: 'Every good hunt starts with a map. Find the hidden scoreboard.',
+    hint: 'Robots are told not to go somewhere... and developers leave comments in JavaScript.',
+    implemented: true },
+  { id: 1, owner: 'A', category: 'Injection', difficulty: 1, name: 'Admin Login', description: 'Log in as the administrator without knowing the password.', hint: 'What happens if your username contains a quote?' },
+  { id: 2, owner: 'A', category: 'Injection', difficulty: 2, name: 'Leaky Search', description: 'The product search knows more than products. Dump the users table.', hint: 'UNION SELECT needs the same number of columns.' },
+  { id: 3, owner: 'A', category: 'Injection', difficulty: 3, name: 'Server Check', description: 'The admin network tool runs ping for you. Make it run something else.', hint: 'The blacklist is not complete: think about pipes and $IFS.' },
+  { id: 4, owner: 'B', category: 'Broken Access Control', difficulty: 1, name: "Someone Else's Order", description: 'Read an order that is not yours.', hint: 'Order ids are just numbers in the URL.' },
+  { id: 5, owner: 'B', category: 'Broken Access Control', difficulty: 2, name: 'Hidden Back Office', description: 'Reach the user management page without being admin.', hint: 'Hiding a menu item is not access control.' },
+  { id: 6, owner: 'B', category: 'Broken Access Control', difficulty: 3, name: 'Self-Promotion', description: 'Register an account that is already an administrator.', hint: 'Does the server only take the fields shown in the form?' },
+  { id: 7, owner: 'C', category: 'XSS', difficulty: 1, name: 'Echo Echo', description: 'Make the search page run your JavaScript.', hint: 'Your search term is printed back on the page.' },
+  { id: 8, owner: 'C', category: 'XSS', difficulty: 2, name: 'Poisoned Review', description: 'An admin reads new reviews every minute. Steal their cookie.', hint: 'Stored XSS + a request to a server you control (or the shop itself).' },
+  { id: 9, owner: 'C', category: 'XSS', difficulty: 3, name: 'Avatar Bomb', description: 'Upload an avatar that executes script.', hint: 'An image does not have to be a bitmap.' },
+  { id: 10, owner: 'D', category: 'Broken Authentication', difficulty: 1, name: 'Weak Password', description: "Log in as the shop manager.", hint: 'People still use the top 100 passwords.' },
+  { id: 11, owner: 'D', category: 'Broken Authentication', difficulty: 2, name: 'Remember Me', description: 'Abuse the "remember me" cookie to become admin.', hint: 'Encoding is not encryption.' },
+  { id: 12, owner: 'D', category: 'Broken Authentication', difficulty: 3, name: 'Forged Token', description: 'Forge a valid API token for the admin.', hint: 'Check the JWT header and how strong the secret is.' },
+  { id: 13, owner: 'E', category: 'Business Logic', difficulty: 1, name: 'Negative Shopping', description: 'Make the shop pay you.', hint: 'What is the smallest quantity you can order?' },
+  { id: 14, owner: 'E', category: 'Business Logic', difficulty: 2, name: 'Infinite Coupon', description: 'Use a one-time coupon more than once and get the secret product for free.', hint: 'Who checks that the coupon was already used?' },
+  { id: 15, owner: 'E', category: 'Path Traversal', difficulty: 3, name: 'Invoice Escape', description: 'Read a file outside the invoices folder.', hint: '../ is filtered... but only once, and only in one encoding.' },
+];
+
+const crypto = require('crypto');
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+// Flag hashes (sha256). Generate with: node -e "console.log(require('crypto').createHash('sha256').update('CMCTF{...}').digest('hex'))"
+const HASHES = require('./flag-hashes.json');
+// Set `implemented: true` on a challenge once its vulnerable feature is merged.
+module.exports.forEach((c) => { c.flagHash = HASHES[c.id] || ''; c.points = c.difficulty * 100; c.implemented = Boolean(c.implemented); });
+module.exports.sha = sha;

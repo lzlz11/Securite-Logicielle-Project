@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<h1>My orders</h1>
+<% if (!orders.length) { %><p class="muted">No orders yet.</p><% } else { %>
+<table class="table">
+  <tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr>
+  <% orders.forEach(o => { %>
+  <tr><td><a href="/orders/<%= o.id %>">#<%= o.id %></a></td><td><%= o.created_at %></td><td><%= o.status %></td><td><%= o.total.toFixed(2) %> €</td></tr>
+  <% }) %>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

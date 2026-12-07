@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<div class="detail">
+  <img src="<%= product.image %>" alt="<%= product.name %>">
+  <div>
+    <div class="muted"><%= product.category %></div>
+    <h1><%= product.name %></h1>
+    <p><%= product.description %></p>
+    <div class="price big"><%= product.price.toFixed(2) %> €</div>
+    <form action="/cart/add" method="post" class="row">
+      <input type="hidden" name="productId" value="<%= product.id %>">
+      <input type="number" name="quantity" value="1" min="1" class="qty">
+      <button class="btn">Add to cart</button>
+    </form>
+  </div>
+</div>
+<h2 id="reviews">Reviews (<%= reviews.length %>)</h2>
+<% reviews.forEach(r => { %>
+  <div class="review">
+    <div><strong><%= r.username %></strong> <span class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></span> <span class="muted small"><%= r.created_at %></span></div>
+    <p><%= r.comment %></p>
+  </div>
+<% }) %>
+<% if (user) { %>
+  <form action="/products/<%= product.id %>/reviews" method="post" class="panel">
+    <h3>Write a review</h3>
+    <label>Rating <select name="rating"><% for (let i = 5; i >= 1; i--) { %><option><%= i %></option><% } %></select></label>
+    <textarea name="comment" rows="3" placeholder="What did you think?" required></textarea>
+    <button class="btn">Post review</button>
+  </form>
+<% } else { %>
+  <p class="muted"><a href="/login?next=/products/<%= product.id %>">Log in</a> to write a review.</p>
+<% } %>
+<%- include('../partials/footer') %>
