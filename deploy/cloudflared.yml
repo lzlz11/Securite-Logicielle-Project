@@ -1,0 +1,7 @@
+# Ingress rules for the CampusMart tunnel (no secret here: the token comes from the env file).
+# The hostname must be protected by a Cloudflare Access application before its DNS route
+# is created (cloudflared tunnel route dns <tunnel> <hostname>).
+ingress:
+  - hostname: ctf2.petitlang.fyi
+    service: http://campusmart:3000
+  - service: http_status:404

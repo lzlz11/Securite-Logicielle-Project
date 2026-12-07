@@ -1,0 +1,30 @@
+# Public access through a Cloudflare Tunnel (deployment only).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d
+# The tunnel token is kept outside the repository, in /opt/campusmart-secrets/tunnel.env:
+#   TUNNEL_TOKEN=<output of "cloudflared tunnel token <tunnel>">
+# cloudflared is the only container with an outside network; the shop stays on ctf_internal.
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    env_file:
+      - /opt/campusmart-secrets/tunnel.env
+    volumes:
+      - ./deploy/cloudflared.yml:/etc/cloudflared/config.yml:ro
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      - campusmart
+    networks:
+      - ctf_internal
+      - tunnel_egress
+
+networks:
+  tunnel_egress: {}
