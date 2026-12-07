@@ -53,7 +53,7 @@ Then('the login is refused', function () {
 });
 
 Then('the page shows the flag of challenge {int}', function (id) {
-  assert.equal(flagIn(this.page.text), flag(id));
+  assert.ok(this.page.text.includes(flag(id)), `flag ${id} not found`);
 });
 
 Then('the page shows no flag', function () {

