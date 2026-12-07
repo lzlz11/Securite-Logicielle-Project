@@ -3,5 +3,8 @@
 // The defaults match solutions/FLAGS.md.
 const DEFAULTS = {
   0: 'CMCTF{r0b0ts_t0ld_m3_wh3r3_t0_l00k}',
+  1: 'CMCTF{sql_qu0t3s_br34k_l0g1ns}',
+  2: 'CMCTF{un10n_s3l3ct_4ll_th3_th1ngs}',
+  3: 'CMCTF{p1p3s_4nd_1fs_b34t_bl4ckl1sts}',
 };
 module.exports = (id) => process.env[`FLAG_${id}`] || DEFAULTS[id];

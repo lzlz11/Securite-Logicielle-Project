@@ -4,6 +4,7 @@
   <a class="chip <%= !category ? 'active' : '' %>" href="/products">All</a>
   <% categories.forEach(c => { %><a class="chip <%= c === category ? 'active' : '' %>" href="/products?category=<%= encodeURIComponent(c) %>"><%= c %></a><% }) %>
 </div>
+<% if (searchError) { %><div class="flash error">Search failed: <%= searchError %></div><% } %>
 <% if (!products.length) { %><p class="muted">No products found.</p><% } %>
 <div class="grid">
   <% products.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>

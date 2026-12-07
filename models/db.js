@@ -4,6 +4,7 @@ const path = require('path');
 // Node's built-in SQLite (node:sqlite, Node >= 22.13): no native module to compile.
 const { DatabaseSync } = require('node:sqlite');
 const config = require('../config');
+const flag = require('../config/flags');
 
 const db = new DatabaseSync(config.dbFile);
 db.exec('PRAGMA foreign_keys = ON');
@@ -21,6 +22,7 @@ function reset() {
   const insProduct = db.prepare('INSERT INTO products (name, description, price, category, image, hidden) VALUES (@name, @description, @price, @category, @image, @hidden)');
   const insReview = db.prepare('INSERT INTO reviews (product_id, user_id, rating, comment) VALUES (?, ?, ?, ?)');
   const insCoupon = db.prepare('INSERT INTO coupons (code, discount) VALUES (?, ?)');
+  const insSecret = db.prepare('INSERT INTO secrets (name, value) VALUES (?, ?)');
   const insOrder = db.prepare('INSERT INTO orders (user_id, total, note) VALUES (?, ?, ?)');
   const insItem = db.prepare('INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
   const price = db.prepare('SELECT price FROM products WHERE id = ?');
@@ -30,6 +32,8 @@ function reset() {
     seed.products.forEach((p) => insProduct.run(p));
     seed.reviews.forEach((r) => insReview.run(...r));
     seed.coupons.forEach((c) => insCoupon.run(...c));
+    seed.secrets.forEach(([name, value]) => insSecret.run(name, value));
+    insSecret.run('search_flag', flag(2)); // CHALLENGE 2: only reachable through the search injection
     seed.orders.forEach(([userId, note, items]) => {
       const total = items.reduce((s, [pid, q]) => s + price.get(pid).price * q, 0);
       const { lastInsertRowid } = insOrder.run(userId, Math.round(total * 100) / 100, note);

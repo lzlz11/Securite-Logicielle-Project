@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
@@ -5,8 +6,7 @@ const config = require('./config');
 const { reset } = require('./models/db');
 const locals = require('./middlewares/locals');
 const routes = require('./routes');
-
-reset(); // fresh database on every start
+const flag = require('./config/flags');
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -33,4 +33,16 @@ app.use((err, req, res, next) => {
   res.status(500).render('error', { title: 'Error', message: 'Something went wrong.' });
 });
 
-app.listen(config.port, () => console.log(`CampusMart running on http://localhost:${config.port}`));
+// Resets the shop and starts listening. Returns the http.Server (port 0 = random port).
+function start(port = config.port) {
+  reset(); // fresh database on every start
+  // CHALLENGE 3: the flag lives in a file that only command injection can read.
+  fs.writeFileSync(config.serverFlagFile, `${flag(3)}\n`);
+  return app.listen(port, () => {
+    if (require.main === module) console.log(`CampusMart running on http://localhost:${port}`);
+  });
+}
+
+module.exports = { app, start };
+
+if (require.main === module) start();

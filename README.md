@@ -10,9 +10,13 @@ score board, and exploit 15 vulnerabilities (easy / medium / hard) to capture fl
 ## Quick start
 
 ```bash
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 # then open http://localhost:3000
 ```
+
+`docker-compose.yml` alone is the hardened setup used on a server: it publishes no port (see
+[Deployment](#deployment-and-isolation)). `docker-compose.local.yml` adds a port on
+`127.0.0.1:3000` for development.
 
 Without Docker (Node.js 22.13 or later):
 
@@ -22,6 +26,88 @@ npm start
 ```
 
 The database is reset to its initial state every time the server starts.
+Challenge 3 runs shell commands, so it only works when the server runs on Linux (Docker).
+
+## Deployment and isolation
+
+The shop is vulnerable on purpose and challenge 3 gives players a shell inside the container,
+so `docker-compose.yml` locks the container down:
+
+| Setting | Why |
+|---|---|
+| `read_only: true` + `tmpfs: /tmp` | Code cannot be modified; the database (`DB_FILE`) and the challenge 3 flag live on the tmpfs and vanish on restart |
+| `cap_drop: ALL`, `no-new-privileges` | No Linux capability, no privilege gain through setuid or file capabilities |
+| `user shop` (Dockerfile) | The app does not run as root |
+| `pids_limit`, `mem_limit`, `cpus` | A fork bomb or a heavy payload cannot take the host down |
+| network `ctf_internal` (`internal: true`) | No route to the internet, the LAN or the host: a shell cannot connect anywhere |
+| no `ports:` | Nothing is exposed on the host |
+
+On a server, players reach the app through a reverse proxy container that sits on
+`ctf_internal` and on an outside network, for example a `cloudflared` tunnel container
+(`service: http://campusmart:3000`) protected by Cloudflare Access. Do not open ports on
+the router. Restart the container regularly to reset the shop (stored XSS, files in `/tmp`).
+For stronger isolation, run Docker inside a dedicated virtual machine or with gVisor (`runsc`).
+
+If a feature needs to write files, write them under `/tmp` (or add a `tmpfs` entry): the rest
+of the filesystem is read-only.
+
+### Shared host: dedicated LXD virtual machine
+
+On a host that also runs other services, the shop runs inside its own LXD virtual machine, so
+even a container escape stays inside the VM (separate kernel). `deploy/lxd-vm-setup.sh` does
+it all as a user of the `lxd` group:
+
+```bash
+bash deploy/lxd-vm-setup.sh
+```
+
+- VM `campusmart-ctf`: Ubuntu 24.04, 2 vCPU, 3 GiB RAM, 15 GiB disk (`dir` storage pool).
+- Network `lxdbr0` (10.200.0.1/24, NAT, no IPv6) with the ACL `campusmart-egress`: DNS to the
+  bridge, TCP 80/443, TCP/UDP 7844 (cloudflared) and UDP 123 to public IPv4 addresses only.
+  Everything else is rejected: the host, the LAN and private ranges are unreachable.
+- Inside the VM: Docker from the Ubuntu packages, the repository in `/opt/campusmart`, and
+  `docker compose up -d --build` with the hardened `docker-compose.yml` (no published port).
+
+If Docker also runs on the host, its `FORWARD DROP` policy blocks the bridge. Install
+`deploy/lxdbr0-forward.service` once with sudo (instructions inside the file).
+
+Useful commands on the host:
+
+```bash
+lxc exec campusmart-ctf -- bash                                     # shell in the VM
+lxc exec campusmart-ctf -- docker compose -f /opt/campusmart/docker-compose.yml restart   # reset the shop
+lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && git pull && docker compose up -d --build'  # update
+lxc stop campusmart-ctf / lxc start campusmart-ctf
+```
+
+Public access goes through a dedicated Cloudflare Tunnel (`docker-compose.tunnel.yml`,
+ingress rules in `deploy/cloudflared.yml`). On the host, with an authorised `cloudflared`:
+
+```bash
+cloudflared tunnel create campusmart-ctf
+# store the token in the VM only, never in git
+cloudflared tunnel token campusmart-ctf | lxc exec campusmart-ctf -- sh -c   'umask 077; mkdir -p /opt/campusmart-secrets; { printf "TUNNEL_TOKEN="; cat; } > /opt/campusmart-secrets/tunnel.env'
+lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d'
+# only after a Cloudflare Access application protects the hostname:
+cloudflared tunnel route dns campusmart-ctf ctf2.petitlang.fyi
+```
+
+### Continuous deployment
+
+Inside the VM, `campusmart-deploy.timer` runs `deploy/auto-deploy.sh` every 5 minutes. When `main`
+has a new commit it checks it out, rebuilds and restarts the stack, runs `test/smoke.sh` against it
+and resets the shop. If the build or the smoke test fails it rolls back to the previous commit.
+Installation steps are at the top of the script. Logs:
+
+```bash
+lxc exec campusmart-ctf -- journalctl -u campusmart-deploy -n 50
+lxc exec campusmart-ctf -- systemctl list-timers campusmart-deploy.timer
+```
+
+So only reviewed pull requests reach `main` (see CONTRIBUTING.md): nobody merges their own PR.
+
+To test from inside the VM, run a container on the internal network, for example
+`docker run --rm --network campusmart_ctf_internal campusmart:latest node -e "fetch('http://campusmart:3000').then(r=>console.log(r.status))"`.
 
 ## Architecture (MVC)
 
@@ -46,9 +132,9 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 | # | Category | Difficulty | Name | Status |
 |---|---|---|---|---|
 | 0 | Tutorial | ★ | Find the Scoreboard | done |
-| 1 | Injection | ★ | Admin Login | todo |
-| 2 | Injection | ★★ | Leaky Search | todo |
-| 3 | Injection | ★★★ | Server Check | todo |
+| 1 | Injection | ★ | Admin Login | done |
+| 2 | Injection | ★★ | Leaky Search | done |
+| 3 | Injection | ★★★ | Server Check | done |
 | 4 | Broken Access Control | ★ | Someone Else's Order | todo |
 | 5 | Broken Access Control | ★★ | Hidden Back Office | todo |
 | 6 | Broken Access Control | ★★★ | Self-Promotion | todo |
@@ -62,16 +148,29 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 | 14 | Business Logic | ★★ | Infinite Coupon | todo |
 | 15 | Path Traversal | ★★★ | Invoice Escape | todo |
 
+## Team rules (read first)
+
+- Work on your own branch and open a pull request to `main`.
+- **Never merge a pull request yourself, including your own: ask Mouzheng first. Only Mouzheng merges.**
+- Develop test-first with separate `RED`, `GREEN` and `BLUE` commits.
+- Merging into `main` deploys to the live server automatically.
+
+Details, commands and the PR checklist: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Adding a challenge (team workflow)
 
 1. Create a branch: `git checkout -b challenge-<number>-<short-name>`.
-2. Put the vulnerable code in the right MVC layer and mark it with a comment
+2. Write the failing tests first (see CONTRIBUTING.md), then put the vulnerable code in the right MVC layer and mark it with a comment
    `// CHALLENGE <number>: <what is vulnerable>`.
 3. Make the exploit reveal the flag. Read it with `require('../config/flags')(<number>)` and add
    its default value to `config/flags.js`. The flag must match `solutions/FLAGS.md`.
 4. Set `implemented: true` for the challenge in `config/challenges.js`.
-5. Add `solutions/<number>-<short-name>.md` (English write-up) and a solve script.
-6. Run `test/smoke.sh` on a fresh server, then open a pull request.
+5. Add `solutions/<number>-<short-name>.md` (English write-up) and a solve script
+   (`solutions/<number>-<short-name>.js`, run with `node solutions/<file>.js [base_url]`,
+   prints the flag).
+6. Add unit tests in `test/unit/` and a Gherkin feature in `features/` (RED, GREEN, BLUE commits).
+7. Run `npm run lint`, `npm run check:text`, `npm test`, `npm run bdd` and `test/smoke.sh`, then open
+   a pull request to `main`. Do not merge it yourself.
 
 ## Default accounts
 

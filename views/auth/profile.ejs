@@ -9,5 +9,6 @@
     <tr><th>Credit</th><td><%= user.balance.toFixed(2) %> €</td></tr>
     <tr><th>Member since</th><td><%= user.created_at %></td></tr>
   </table>
+  <% if (loginFlag) { %><div class="flash success">Flag: <code><%= loginFlag %></code></div><% } %>
 </div>
 <%- include('../partials/footer') %>

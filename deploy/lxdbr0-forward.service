@@ -1,0 +1,21 @@
+# Docker sets the FORWARD policy to DROP, which also blocks the LXD bridge. These two rules let
+# the VM on lxdbr0 reach the internet through the uplink (wlo1; use enp1s0 for Ethernet) and
+# only let replies come back. What the VM may reach is still limited by the LXD ACL.
+# Install (sudo):
+#   sudo cp deploy/lxdbr0-forward.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now lxdbr0-forward.service
+[Unit]
+Description=Let LXD bridge lxdbr0 reach the internet past Docker's FORWARD DROP
+After=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/iptables -I DOCKER-USER -i lxdbr0 -o wlo1 -j ACCEPT
+ExecStart=/usr/sbin/iptables -I DOCKER-USER -i wlo1 -o lxdbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+ExecStop=/usr/sbin/iptables -D DOCKER-USER -i lxdbr0 -o wlo1 -j ACCEPT
+ExecStop=/usr/sbin/iptables -D DOCKER-USER -i wlo1 -o lxdbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+
+[Install]
+WantedBy=multi-user.target docker.service

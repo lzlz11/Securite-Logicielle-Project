@@ -72,5 +72,6 @@ code { background:#eef0ff; padding:1px 6px; border-radius:4px; }
 .tag { font-size:12px; padding:3px 8px; border-radius:10px; background:#f3f4f6; color:var(--muted); }
 .tag.ok { background:#dcfce7; color:var(--ok); }
 details summary { cursor:pointer; color:var(--brand); margin-top:4px; }
+pre.output { background:#111827; color:#e5e7eb; padding:12px; border-radius:8px; overflow-x:auto; white-space:pre-wrap; font-size:13px; margin-top:12px; }
 .footer { border-top:1px solid var(--line); padding:20px 0; color:var(--muted); font-size:13px; background:#fff; }
 @media (max-width: 760px) { .detail, .cols { grid-template-columns:1fr; } .topbar-inner { flex-wrap:wrap; height:auto; padding:10px 20px; } }

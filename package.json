@@ -6,12 +6,25 @@
   "private": true,
   "scripts": {
     "start": "node app.js",
-    "dev": "node --watch app.js"
+    "dev": "node --watch app.js",
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "bdd": "cucumber-js",
+    "lint": "eslint .",
+    "check:text": "node scripts/check-text.js"
   },
   "license": "MIT",
   "dependencies": {
     "ejs": "^7.0.2",
     "express": "^4.22.3",
     "express-session": "^1.19.0"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }
