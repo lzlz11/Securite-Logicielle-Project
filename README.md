@@ -80,6 +80,18 @@ lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && git pull && docker com
 lxc stop campusmart-ctf / lxc start campusmart-ctf
 ```
 
+Public access goes through a dedicated Cloudflare Tunnel (`docker-compose.tunnel.yml`,
+ingress rules in `deploy/cloudflared.yml`). On the host, with an authorised `cloudflared`:
+
+```bash
+cloudflared tunnel create campusmart-ctf
+# store the token in the VM only, never in git
+cloudflared tunnel token campusmart-ctf | lxc exec campusmart-ctf -- sh -c   'umask 077; mkdir -p /opt/campusmart-secrets; { printf "TUNNEL_TOKEN="; cat; } > /opt/campusmart-secrets/tunnel.env'
+lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d'
+# only after a Cloudflare Access application protects the hostname:
+cloudflared tunnel route dns campusmart-ctf ctf2.petitlang.fyi
+```
+
 To test from inside the VM, run a container on the internal network, for example
 `docker run --rm --network campusmart_ctf_internal campusmart:latest node -e "fetch('http://campusmart:3000').then(r=>console.log(r.status))"`.
 
