@@ -10,7 +10,7 @@ exports.login = (req, res) => {
   let user;
   try {
     user = User.findByCredentials(username, password);
-  } catch (e) {
+  } catch {
     user = null; // a broken query is just a failed login
   }
   if (!user) {
@@ -44,7 +44,7 @@ exports.register = (req, res) => {
     req.session.userId = user.id;
     req.session.flash = { type: 'success', text: 'Account created. You received 100 EUR of welcome credit!' };
     res.redirect('/');
-  } catch (e) {
+  } catch {
     res.status(400).render('auth/register', { title: 'Register', error: 'This email is already registered.', username, email });
   }
 };
