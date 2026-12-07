@@ -39,10 +39,12 @@ npm run check:text     # fails on non-English text or AI attribution in tracked 
 npm test               # unit tests
 npm run bdd            # Cucumber scenarios
 bash test/smoke.sh     # against a running server (default http://localhost:3000)
+bash test/recovery.sh  # health check, watchdog and reset (Linux, stack up with the local port)
 ```
 
 The same checks run in GitHub Actions on every pull request (`.github/workflows/ci.yml`), plus a
-Docker build with the hardened compose file, the smoke test and every solve script.
+Docker build with the hardened compose file, the smoke test, every solve script and
+`test/recovery.sh`.
 
 ## Rules for the content
 

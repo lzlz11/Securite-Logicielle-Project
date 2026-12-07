@@ -1,0 +1,9 @@
+[Unit]
+Description=Reset the CampusMart shop every night at 02:00 Paris time
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Europe/Paris
+Persistent=false
+
+[Install]
+WantedBy=timers.target
