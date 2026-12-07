@@ -109,6 +109,66 @@ So only reviewed pull requests reach `main` (see CONTRIBUTING.md): nobody merges
 To test from inside the VM, run a container on the internal network, for example
 `docker run --rm --network campusmart_ctf_internal campusmart:latest node -e "fetch('http://campusmart:3000').then(r=>console.log(r.status))"`.
 
+### Health check and nightly reset
+
+Players get a shell in the shop container (challenge 3), so it is expected to break now and then.
+Three things bring it back without anyone logging in:
+
+- **Docker health check** (`docker-compose.yml`): every 30 s Docker fetches `http://127.0.0.1:3000/`
+  inside the container. Three failures in a row mark it `unhealthy`.
+- **Watchdog** (`campusmart-watchdog.timer`, every 5 minutes): runs
+  `deploy/campusmart-maintain.sh watchdog`. If the shop container is missing, stopped or unhealthy,
+  it is recreated from the image. Any other container of the stack that is down (the tunnel) is
+  started again, which also covers a VM restored from a snapshot.
+- **Nightly reset** (`campusmart-reset.timer`, every day at **02:00 Paris time**, `Europe/Paris`
+  so it follows summer time): recreates the shop container, runs the smoke test, then recreates it
+  once more. **Everything players did is wiped at that time**: accounts they registered, orders,
+  reviews, sessions and files in `/tmp`. The flags do not change. The tunnel stays up.
+
+The watchdog and the reset share the lock of `auto-deploy.sh`, so none of them runs during a
+deployment. Installation steps are at the top of `deploy/campusmart-maintain.sh`. Logs and timers:
+
+```bash
+lxc exec campusmart-ctf -- journalctl -u campusmart-watchdog -u campusmart-reset -n 50
+lxc exec campusmart-ctf -- systemctl list-timers 'campusmart-*'
+```
+
+### If the site is broken
+
+Run these on the N100 host. Start with the first layer: it fixes almost everything a player can do
+(the container runs as an unprivileged user, read-only, without capabilities, with process, memory
+and CPU limits, and cannot reach the network).
+
+1. **Recreate the shop container** (a few seconds; fresh database and `/tmp`, the tunnel stays up):
+
+   ```bash
+   lxc exec campusmart-ctf -- campusmart-maintain reset
+   # or by hand:
+   lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --force-recreate campusmart'
+   ```
+
+2. **Rebuild the image** (players cannot change it, the file system is read-only, but if in doubt):
+
+   ```bash
+   lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml build --no-cache campusmart && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --force-recreate campusmart'
+   ```
+
+3. **Restore the whole VM from a snapshot** (only if something escaped the container: unknown
+   processes or files in the VM, Docker itself misbehaving):
+
+   ```bash
+   lxc info campusmart-ctf                          # lists the snapshots
+   lxc stop campusmart-ctf
+   lxc restore campusmart-ctf good-2026-12-07       # overwrites the current state of the VM
+   lxc start campusmart-ctf                         # the watchdog starts the containers within 5 minutes
+   ```
+
+   To look at a snapshot without touching the live VM, copy it without a network card, so that its
+   own tunnel cannot take traffic: `lxc copy campusmart-ctf/good-2026-12-07 test-vm`,
+   `lxc config device add test-vm eth0 none`, `lxc start test-vm`, then `lxc delete --force test-vm`.
+   Before taking a snapshot by hand, run `lxc exec campusmart-ctf -- sync` and avoid doing it
+   during a deployment: a snapshot of a running VM is like a power cut.
+
 ## Architecture (MVC)
 
 | Folder | Role |
