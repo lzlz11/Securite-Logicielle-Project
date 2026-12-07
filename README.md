@@ -10,9 +10,13 @@ score board, and exploit 15 vulnerabilities (easy / medium / hard) to capture fl
 ## Quick start
 
 ```bash
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 # then open http://localhost:3000
 ```
+
+`docker-compose.yml` alone is the hardened setup used on a server: it publishes no port (see
+[Deployment](#deployment-and-isolation)). `docker-compose.local.yml` adds a port on
+`127.0.0.1:3000` for development.
 
 Without Docker (Node.js 22.13 or later):
 
@@ -22,6 +26,30 @@ npm start
 ```
 
 The database is reset to its initial state every time the server starts.
+Challenge 3 runs shell commands, so it only works when the server runs on Linux (Docker).
+
+## Deployment and isolation
+
+The shop is vulnerable on purpose and challenge 3 gives players a shell inside the container,
+so `docker-compose.yml` locks the container down:
+
+| Setting | Why |
+|---|---|
+| `read_only: true` + `tmpfs: /tmp` | Code cannot be modified; the database (`DB_FILE`) and the challenge 3 flag live on the tmpfs and vanish on restart |
+| `cap_drop: ALL`, `no-new-privileges` | No Linux capability, no privilege gain through setuid or file capabilities |
+| `user shop` (Dockerfile) | The app does not run as root |
+| `pids_limit`, `mem_limit`, `cpus` | A fork bomb or a heavy payload cannot take the host down |
+| network `ctf_internal` (`internal: true`) | No route to the internet, the LAN or the host: a shell cannot connect anywhere |
+| no `ports:` | Nothing is exposed on the host |
+
+On a server, players reach the app through a reverse proxy container that sits on
+`ctf_internal` and on an outside network, for example a `cloudflared` tunnel container
+(`service: http://campusmart:3000`) protected by Cloudflare Access. Do not open ports on
+the router. Restart the container regularly to reset the shop (stored XSS, files in `/tmp`).
+For stronger isolation, run Docker inside a dedicated virtual machine or with gVisor (`runsc`).
+
+If a feature needs to write files, write them under `/tmp` (or add a `tmpfs` entry): the rest
+of the filesystem is read-only.
 
 ## Architecture (MVC)
 
@@ -46,9 +74,9 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 | # | Category | Difficulty | Name | Status |
 |---|---|---|---|---|
 | 0 | Tutorial | ★ | Find the Scoreboard | done |
-| 1 | Injection | ★ | Admin Login | todo |
-| 2 | Injection | ★★ | Leaky Search | todo |
-| 3 | Injection | ★★★ | Server Check | todo |
+| 1 | Injection | ★ | Admin Login | done |
+| 2 | Injection | ★★ | Leaky Search | done |
+| 3 | Injection | ★★★ | Server Check | done |
 | 4 | Broken Access Control | ★ | Someone Else's Order | todo |
 | 5 | Broken Access Control | ★★ | Hidden Back Office | todo |
 | 6 | Broken Access Control | ★★★ | Self-Promotion | todo |
@@ -70,7 +98,9 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 3. Make the exploit reveal the flag. Read it with `require('../config/flags')(<number>)` and add
    its default value to `config/flags.js`. The flag must match `solutions/FLAGS.md`.
 4. Set `implemented: true` for the challenge in `config/challenges.js`.
-5. Add `solutions/<number>-<short-name>.md` (English write-up) and a solve script.
+5. Add `solutions/<number>-<short-name>.md` (English write-up) and a solve script
+   (`solutions/<number>-<short-name>.js`, run with `node solutions/<file>.js [base_url]`,
+   prints the flag).
 6. Run `test/smoke.sh` on a fresh server, then open a pull request.
 
 ## Default accounts

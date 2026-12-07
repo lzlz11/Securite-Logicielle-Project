@@ -13,6 +13,8 @@ check "GET /orders needs login" "$(code "$URL/orders")" 302
 check "unknown page" "$(code "$URL/nope")" 404
 check "bad login" "$(code -d 'username=alice&password=wrong' "$URL/login")" 401
 check "login alice" "$(code -d 'username=alice&password=alice2026!&next=/' "$URL/login")" 302
+check "admin tools need admin" "$(code "$URL/admin/tools")" 403
+check "search with a quote" "$(code "$URL/products?q=%27")" 200
 code -d 'productId=5&quantity=2' "$URL/cart/add" >/dev/null
 code -d 'code=welcome10' "$URL/cart/coupon" >/dev/null
 check "coupon total" "$(curl -s -b "$J" "$URL/cart" | grep -o '11.70 €' | head -1)" "11.70 €"
