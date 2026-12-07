@@ -1,0 +1,14 @@
+# Local development only: publishes the shop on http://localhost:3000.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+# Docker does not publish ports of a container that is only on an internal network, so this
+# adds a normal bridge network. Never use this file on a server reachable by players.
+services:
+  campusmart:
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - ctf_internal
+      - local_access
+
+networks:
+  local_access: {}

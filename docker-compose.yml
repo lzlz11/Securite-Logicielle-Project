@@ -1,10 +1,37 @@
+# Hardened setup. The app is vulnerable on purpose (challenge 3 even gives players a shell),
+# so the container is locked down and cannot reach the host, the LAN or the internet.
+#
+# This file publishes no port. For local development add docker-compose.local.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+# On a real deployment, players reach the app through a cloudflared container attached to
+# both ctf_internal and an outside network (see README, "Deployment").
 services:
   campusmart:
     build: .
     image: campusmart:latest
-    ports:
-      - "3000:3000"
     restart: unless-stopped
-    # Flags can be overridden here, e.g.:
-    # environment:
-    #   - FLAG_0=CMCTF{...}
+    environment:
+      # The root filesystem is read-only: everything that is written goes to the /tmp tmpfs.
+      DB_FILE: /tmp/campusmart.db
+      SERVER_FLAG_FILE: /tmp/flag_s3rv3r.txt
+      # Flags can be overridden here, e.g. FLAG_1: CMCTF{...}
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      # Lets the unprivileged user ping without CAP_NET_RAW (Docker's default, made explicit).
+      net.ipv4.ping_group_range: "0 2147483647"
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - ctf_internal
+
+networks:
+  ctf_internal:
+    # No route to the outside world: a shell in the container cannot connect anywhere.
+    internal: true
