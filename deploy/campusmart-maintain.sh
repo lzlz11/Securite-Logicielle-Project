@@ -40,7 +40,9 @@ state() {
 recreate() {
   "${COMPOSE[@]}" up -d --force-recreate campusmart
   for _ in $(seq 1 60); do
-    if [ "$(state)" = "running healthy" ]; then echo "shop is healthy"; return 0; fi
+    case "$(state)" in
+      "running healthy" | "running none") echo "shop is up: $(state)"; return 0 ;;
+    esac
     sleep 2
   done
   echo "shop did not become healthy: $(state)"
@@ -59,7 +61,8 @@ case "${1:-}" in
     flock -n 9 || { echo "a deployment or reset is running"; exit 0; }
     s=$(state)
     case "$s" in
-      "running healthy" | "running starting") ;;
+      # "none": an image from before the health check; only a stopped container is recreated.
+      "running healthy" | "running starting" | "running none") ;;
       *) echo "shop state is '$s': recreating it"; recreate ;;
     esac
     "${COMPOSE[@]}" up -d --no-recreate --quiet-pull 2>&1 | grep -v ' Running *$' || true
