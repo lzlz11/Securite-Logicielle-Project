@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
@@ -5,8 +6,12 @@ const config = require('./config');
 const { reset } = require('./models/db');
 const locals = require('./middlewares/locals');
 const routes = require('./routes');
+const flag = require('./config/flags');
 
 reset(); // fresh database on every start
+// CHALLENGE 3: the flag lives in a file that only command injection can read.
+fs.writeFileSync(config.serverFlagFile, `${flag(3)}
+`);
 
 const app = express();
 app.set('view engine', 'ejs');

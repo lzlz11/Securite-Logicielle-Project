@@ -19,6 +19,7 @@
       <a href="/cart">Cart<% if (cartCount) { %> <span class="badge"><%= cartCount %></span><% } %></a>
       <% if (user) { %>
         <a href="/orders">Orders</a>
+        <% if (user.role === 'admin') { %><a href="/admin/tools">Admin tools</a><% } %>
         <a href="/profile"><%= user.username %> · <%= user.balance.toFixed(2) %> €</a>
         <form action="/logout" method="post" class="inline"><button class="link">Logout</button></form>
       <% } else { %>

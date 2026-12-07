@@ -50,6 +50,12 @@ module.exports = {
     ['STUDENT20', 20],
   ],
 
+  secrets: [
+    // [name, value]
+    ['payment_api_endpoint', 'https://payments.campusmart.local/v1'],
+    ['backup_schedule', 'daily 03:00'],
+  ],
+
   orders: [
     // [user_id, note, items: [product_id, qty]]
     [2, 'Please deliver to building A', [[1, 1], [5, 2]]],

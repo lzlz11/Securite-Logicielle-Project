@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<div class="panel narrow">
+  <h1>Admin tools</h1>
+  <h2>Network check</h2>
+  <p class="muted">Check that a server answers before blaming the network.</p>
+  <form action="/admin/tools/ping" method="post">
+    <label>Host or IP address
+      <input name="host" value="<%= host %>" placeholder="127.0.0.1" required>
+    </label>
+    <button class="btn">Ping</button>
+  </form>
+  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+  <% if (output !== null) { %><pre class="output"><%= output %></pre><% } %>
+</div>
+<%- include('../partials/footer') %>

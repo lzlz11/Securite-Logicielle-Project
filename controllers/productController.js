@@ -4,9 +4,17 @@ const Review = require('../models/Review');
 exports.list = (req, res) => {
   const q = (req.query.q || '').trim();
   const category = req.query.category || '';
-  let products = q ? Product.search(q) : Product.all();
+  let products;
+  let searchError = null;
+  try {
+    products = q ? Product.search(q) : Product.all();
+  } catch (e) {
+    // CHALLENGE 2: the raw database error is shown to the user, which helps building the injection.
+    products = [];
+    searchError = e.message;
+  }
   if (category) products = products.filter((p) => p.category === category);
-  res.render('products/list', { title: 'Products', products, q, category, categories: Product.categories() });
+  res.render('products/list', { title: 'Products', products, q, category, categories: Product.categories(), searchError });
 };
 
 exports.detail = (req, res, next) => {

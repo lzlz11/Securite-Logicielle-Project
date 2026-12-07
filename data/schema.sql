@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS coupons;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS secrets;
 
 CREATE TABLE users (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -59,4 +60,11 @@ CREATE TABLE order_items (
   product_id INTEGER NOT NULL REFERENCES products(id),
   quantity   INTEGER NOT NULL,
   unit_price REAL NOT NULL
+);
+
+-- Internal settings, never used by the shop pages (challenge 2 target).
+CREATE TABLE secrets (
+  id    INTEGER PRIMARY KEY AUTOINCREMENT,
+  name  TEXT NOT NULL UNIQUE,
+  value TEXT NOT NULL
 );
