@@ -6,12 +6,19 @@
   "private": true,
   "scripts": {
     "start": "node app.js",
-    "dev": "node --watch app.js"
+    "dev": "node --watch app.js",
+    "test": "node --test \"test/unit/**/*.test.js\""
   },
   "license": "MIT",
   "dependencies": {
     "ejs": "^7.0.2",
     "express": "^4.22.3",
     "express-session": "^1.19.0"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }
