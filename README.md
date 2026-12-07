@@ -51,6 +51,38 @@ For stronger isolation, run Docker inside a dedicated virtual machine or with gV
 If a feature needs to write files, write them under `/tmp` (or add a `tmpfs` entry): the rest
 of the filesystem is read-only.
 
+### Shared host: dedicated LXD virtual machine
+
+On a host that also runs other services, the shop runs inside its own LXD virtual machine, so
+even a container escape stays inside the VM (separate kernel). `deploy/lxd-vm-setup.sh` does
+it all as a user of the `lxd` group:
+
+```bash
+bash deploy/lxd-vm-setup.sh
+```
+
+- VM `campusmart-ctf`: Ubuntu 24.04, 2 vCPU, 3 GiB RAM, 15 GiB disk (`dir` storage pool).
+- Network `lxdbr0` (10.200.0.1/24, NAT, no IPv6) with the ACL `campusmart-egress`: DNS to the
+  bridge, TCP 80/443, TCP/UDP 7844 (cloudflared) and UDP 123 to public IPv4 addresses only.
+  Everything else is rejected: the host, the LAN and private ranges are unreachable.
+- Inside the VM: Docker from the Ubuntu packages, the repository in `/opt/campusmart`, and
+  `docker compose up -d --build` with the hardened `docker-compose.yml` (no published port).
+
+If Docker also runs on the host, its `FORWARD DROP` policy blocks the bridge. Install
+`deploy/lxdbr0-forward.service` once with sudo (instructions inside the file).
+
+Useful commands on the host:
+
+```bash
+lxc exec campusmart-ctf -- bash                                     # shell in the VM
+lxc exec campusmart-ctf -- docker compose -f /opt/campusmart/docker-compose.yml restart   # reset the shop
+lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && git pull && docker compose up -d --build'  # update
+lxc stop campusmart-ctf / lxc start campusmart-ctf
+```
+
+To test from inside the VM, run a container on the internal network, for example
+`docker run --rm --network campusmart_ctf_internal campusmart:latest node -e "fetch('http://campusmart:3000').then(r=>console.log(r.status))"`.
+
 ## Architecture (MVC)
 
 | Folder | Role |
