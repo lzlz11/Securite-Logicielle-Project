@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, mouzheng]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check:text
+      - run: npm test
+      - run: npm run bdd
+
+  docker:
+    name: Docker smoke test
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the hardened stack with the local port
+        run: docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+      - name: Wait for the shop
+        run: |
+          for i in $(seq 1 30); do curl -fs http://localhost:3000/ >/dev/null && exit 0; sleep 2; done
+          docker compose -f docker-compose.yml -f docker-compose.local.yml logs; exit 1
+      - name: Smoke test
+        run: bash test/smoke.sh http://localhost:3000
+      - name: Solve scripts
+        run: |
+          for s in solutions/*.js; do
+            echo "== $s"; node "$s" http://localhost:3000 | grep -E '^CMCTF\{'
+          done
+      - name: Container hardening is in place
+        run: |
+          id=$(docker compose -f docker-compose.yml -f docker-compose.local.yml ps -q campusmart)
+          test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$id")" = true
+          docker inspect -f '{{.HostConfig.CapDrop}}' "$id" | grep -q ALL
+          ! docker exec "$id" touch /app/x
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.local.yml logs
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.local.yml down -v

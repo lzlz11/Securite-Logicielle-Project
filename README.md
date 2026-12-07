@@ -92,6 +92,20 @@ lxc exec campusmart-ctf -- bash -c 'cd /opt/campusmart && docker compose -f dock
 cloudflared tunnel route dns campusmart-ctf ctf2.petitlang.fyi
 ```
 
+### Continuous deployment
+
+Inside the VM, `campusmart-deploy.timer` runs `deploy/auto-deploy.sh` every 5 minutes. When `main`
+has a new commit it checks it out, rebuilds and restarts the stack, runs `test/smoke.sh` against it
+and resets the shop. If the build or the smoke test fails it rolls back to the previous commit.
+Installation steps are at the top of the script. Logs:
+
+```bash
+lxc exec campusmart-ctf -- journalctl -u campusmart-deploy -n 50
+lxc exec campusmart-ctf -- systemctl list-timers campusmart-deploy.timer
+```
+
+So only reviewed pull requests reach `main` (see CONTRIBUTING.md): nobody merges their own PR.
+
 To test from inside the VM, run a container on the internal network, for example
 `docker run --rm --network campusmart_ctf_internal campusmart:latest node -e "fetch('http://campusmart:3000').then(r=>console.log(r.status))"`.
 
@@ -134,10 +148,19 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 | 14 | Business Logic | ★★ | Infinite Coupon | todo |
 | 15 | Path Traversal | ★★★ | Invoice Escape | todo |
 
+## Team rules (read first)
+
+- Work on your own branch and open a pull request to `main`.
+- **Never merge a pull request yourself, including your own: ask Mouzheng first. Only Mouzheng merges.**
+- Develop test-first with separate `RED`, `GREEN` and `BLUE` commits.
+- Merging into `main` deploys to the live server automatically.
+
+Details, commands and the PR checklist: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Adding a challenge (team workflow)
 
 1. Create a branch: `git checkout -b challenge-<number>-<short-name>`.
-2. Put the vulnerable code in the right MVC layer and mark it with a comment
+2. Write the failing tests first (see CONTRIBUTING.md), then put the vulnerable code in the right MVC layer and mark it with a comment
    `// CHALLENGE <number>: <what is vulnerable>`.
 3. Make the exploit reveal the flag. Read it with `require('../config/flags')(<number>)` and add
    its default value to `config/flags.js`. The flag must match `solutions/FLAGS.md`.
@@ -145,7 +168,9 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 5. Add `solutions/<number>-<short-name>.md` (English write-up) and a solve script
    (`solutions/<number>-<short-name>.js`, run with `node solutions/<file>.js [base_url]`,
    prints the flag).
-6. Run `test/smoke.sh` on a fresh server, then open a pull request.
+6. Add unit tests in `test/unit/` and a Gherkin feature in `features/` (RED, GREEN, BLUE commits).
+7. Run `npm run lint`, `npm run check:text`, `npm test`, `npm run bdd` and `test/smoke.sh`, then open
+   a pull request to `main`. Do not merge it yourself.
 
 ## Default accounts
 
