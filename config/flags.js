@@ -7,8 +7,8 @@ const DEFAULTS = {
   2: 'CMCTF{un10n_s3l3ct_4ll_th3_th1ngs}',
   3: 'CMCTF{p1p3s_4nd_1fs_b34t_bl4ckl1sts}',
   7: 'CMCTF{r3fl3ct3d_scr1pt_3ch0}',
-  10: 'CMCTF{w34k_p4ssw0rd_cr4ck3d}',
-  11: 'CMCTF{r3m3mb3r_m3_c00k13_f0rg3d}',
-  12: 'CMCTF{f0rg3d_t0k3n_byp4ss_w1n}',
+  10: 'CMCTF{p4ssw0rd123_1s_n0t_s4f3}',
+  11: 'CMCTF{b4s364_1s_n0t_3ncrypt10n}',
+  12: 'CMCTF{jwt_n0n3_0f_y0ur_bus1n3ss}',
 };
 module.exports = (id) => process.env[`FLAG_${id}`] || DEFAULTS[id];
