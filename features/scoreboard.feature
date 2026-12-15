@@ -21,3 +21,10 @@ Feature: Score board
     And I submit the real flag of challenge 2
     And I submit the real flag of challenge 3
     Then the scoreboard shows "3 of 16 solved"
+
+  Scenario: Solve the three access control challenges
+    Given I am a visitor
+    When I submit the real flag of challenge 4
+    And I submit the real flag of challenge 5
+    And I submit the real flag of challenge 6
+    Then the scoreboard shows "3 of 16 solved"

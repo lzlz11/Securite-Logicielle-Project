@@ -135,9 +135,9 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 | 1 | Injection | ★ | Admin Login | done |
 | 2 | Injection | ★★ | Leaky Search | done |
 | 3 | Injection | ★★★ | Server Check | done |
-| 4 | Broken Access Control | ★ | Someone Else's Order | todo |
-| 5 | Broken Access Control | ★★ | Hidden Back Office | todo |
-| 6 | Broken Access Control | ★★★ | Self-Promotion | todo |
+| 4 | Broken Access Control | ★ | Someone Else's Order | done |
+| 5 | Broken Access Control | ★★ | Hidden Back Office | done |
+| 6 | Broken Access Control | ★★★ | Self-Promotion | done |
 | 7 | XSS | ★ | Echo Echo | done |
 | 8 | XSS | ★★ | Poisoned Review | todo |
 | 9 | XSS | ★★★ | Avatar Bomb | todo |
