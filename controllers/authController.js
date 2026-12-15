@@ -23,7 +23,7 @@ exports.login = (req, res) => {
     // CHALLENGE 1: the administrator's password is random, so reaching the admin account from
     // this form with a username that is not literally "admin" means the query was injected.
     if (user.role === 'admin' && username !== user.username) {
-      req.session.loginFlag = flag(1);
+      req.session.profileFlag = flag(1);
       req.session.flash.text += ` Nice injection, here is your flag: ${flag(1)}`;
     }
     res.redirect(safeNext(req.body.next));
@@ -34,16 +34,24 @@ exports.showRegister = (req, res) => res.render('auth/register', { title: 'Regis
 
 exports.register = (req, res) => {
   const { username = '', email = '', password = '' } = req.body;
+  // CHALLENGE 6: the whole request body is passed to the model (mass assignment). The form only
+  // shows username, email and password, but an extra `role=admin` field is stored as well.
+  const account = { ...req.body };
   const error =
     !/^[a-zA-Z0-9_]{3,20}$/.test(username) ? 'Username: 3-20 letters, digits or _.' :
     !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Please enter a valid email.' :
     password.length < 6 ? 'Password must be at least 6 characters.' :
+    account.role !== undefined && !User.ROLES.includes(account.role) ? 'Unknown role.' :
     User.findByUsername(username) ? 'This username is taken.' : null;
   if (error) return res.status(400).render('auth/register', { title: 'Register', error, username, email });
   try {
-    const user = User.create({ username, email, password });
+    const user = User.create(account);
     req.session.userId = user.id;
     req.session.flash = { type: 'success', text: 'Account created. You received 100 EUR of welcome credit!' };
+    if (user.role === 'admin') {
+      req.session.profileFlag = flag(6);
+      req.session.flash.text += ` Welcome, administrator! Here is your flag: ${flag(6)}`;
+    }
     res.redirect('/');
   } catch {
     res.status(400).render('auth/register', { title: 'Register', error: 'This email is already registered.', username, email });
@@ -52,7 +60,7 @@ exports.register = (req, res) => {
 
 exports.logout = (req, res) => req.session.destroy(() => res.redirect('/'));
 
-exports.profile = (req, res) => res.render('auth/profile', { title: 'My account', loginFlag: req.session.loginFlag || null });
+exports.profile = (req, res) => res.render('auth/profile', { title: 'My account', profileFlag: req.session.profileFlag || null });
 
 //Challenges 10,11 e 12
 const TOKEN_SECRET = process.env.CHALLENGE_12_SECRET || 'dev-weak-secret';

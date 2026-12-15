@@ -20,7 +20,7 @@ code -d 'code=welcome10' "$URL/cart/coupon" >/dev/null
 check "coupon total" "$(curl -s -b "$J" "$URL/cart" | grep -o '11.70 €' | head -1)" "11.70 €"
 check "checkout" "$(code -d 'note=hi' "$URL/checkout")" 302
 check "own order" "$(code "$URL/orders/5")" 200
-check "other's order hidden" "$(code "$URL/orders/2")" 404
+check "other's order readable (challenge 4)" "$(code "$URL/orders/2")" 200
 code -d 'rating=4&comment=<b>x</b>' "$URL/products/5/reviews" >/dev/null
 check "review escaped" "$(curl -s -b "$J" "$URL/products/5" | grep -c '&lt;b&gt;x')" 1
 code -d 'challengeId=0&flag=CMCTF{r0b0ts_t0ld_m3_wh3r3_t0_l00k}' "$URL/score-board" >/dev/null
