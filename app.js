@@ -1,3 +1,14 @@
+/*
+Project 2: Capture the Flag (CTF) Challenges 
+Students : 
+
+LIU Yuefan 
+LI Mouzheng 
+LI Zheng 
+ZHANG Hongdao
+DO NASCIMENTO RODRIGUES BARBOSA Helton 
+
+*/
 const fs = require('fs');
 const path = require('path');
 const express = require('express');

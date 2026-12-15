@@ -79,8 +79,23 @@ exports.submitChallenge10 = (req, res) => {
 };
 
 // Challenge 11 - Remember Me
+
+const getCookie = (req, name) => {
+  const rawHeader = req.headers && req.headers.cookie;
+  if (!rawHeader) return null;
+  for (const part of rawHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+};
+
 exports.showChallenge11 = (req, res) => {
-  const cookieVal = req.cookies && req.cookies.remember_11;
+  const cookieVal = getCookie(req, 'remember_11');
   let unlocked = false;
   if (cookieVal) {
     try {
