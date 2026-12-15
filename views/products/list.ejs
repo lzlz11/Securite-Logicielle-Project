@@ -1,5 +1,6 @@
 <%- include('../partials/header') %>
-<h1><% if (q) { %>Results for "<%= q %>"<% } else if (category) { %><%= category %><% } else { %>All products<% } %></h1>
+<%# CHALLENGE 7: the search term is printed unescaped below, so a term such as a script tag runs in the browser (reflected XSS). %>
+<h1><% if (q) { %>Results for "<%- q %>"<% } else if (category) { %><%= category %><% } else { %>All products<% } %></h1>
 <div class="chips">
   <a class="chip <%= !category ? 'active' : '' %>" href="/products">All</a>
   <% categories.forEach(c => { %><a class="chip <%= c === category ? 'active' : '' %>" href="/products?category=<%= encodeURIComponent(c) %>"><%= c %></a><% }) %>
