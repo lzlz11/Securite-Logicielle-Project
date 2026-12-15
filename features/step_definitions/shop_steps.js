@@ -68,6 +68,10 @@ Then('the page status is {int}', function (status) {
   assert.equal(this.page.status, status);
 });
 
+Then('the loyalty cookie holds the flag of challenge {int}', function (id) {
+  assert.equal(decodeURIComponent(this.client.cookies.get('cm_loyalty') || ''), flag(id));
+});
+
 Then('the scoreboard shows {string}', async function (text) {
   this.page = await this.client.get('/score-board');
   assert.ok(this.page.text.includes(text), `"${text}" not found`);
