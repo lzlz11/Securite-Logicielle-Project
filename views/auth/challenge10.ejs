@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<form method="post" action="/challenges/10" class="panel narrow">
+  <h1>Challenge 10 - Weak Password</h1>
+  <p class="muted small">Authenticate against the target account using credential verification.</p>
+  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+  <% if (flag10) { %><div class="flash success">Flag: <code><%= flag10 %></code></div><% } %>
+  <label>Username <input name="username" type="text" required autofocus></label>
+  <label>Password <input name="password" type="password" required></label>
+  <button class="btn">Sign in</button>
+</form>
+<%- include('../partials/footer') %>

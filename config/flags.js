@@ -6,5 +6,10 @@ const DEFAULTS = {
   1: 'CMCTF{sql_qu0t3s_br34k_l0g1ns}',
   2: 'CMCTF{un10n_s3l3ct_4ll_th3_th1ngs}',
   3: 'CMCTF{p1p3s_4nd_1fs_b34t_bl4ckl1sts}',
+  10: 'CMCTF{w34k_p4ssw0rd_cr4ck3d}',
+  11: 'CMCTF{r3m3mb3r_m3_c00k13_f0rg3d}',
+  12: 'CMCTF{f0rg3d_t0k3n_byp4ss_w1n}',
+
+
 };
 module.exports = (id) => process.env[`FLAG_${id}`] || DEFAULTS[id];
