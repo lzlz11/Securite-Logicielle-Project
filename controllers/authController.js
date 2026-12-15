@@ -23,7 +23,7 @@ exports.login = (req, res) => {
     // CHALLENGE 1: the administrator's password is random, so reaching the admin account from
     // this form with a username that is not literally "admin" means the query was injected.
     if (user.role === 'admin' && username !== user.username) {
-      req.session.loginFlag = flag(1);
+      req.session.profileFlag = flag(1);
       req.session.flash.text += ` Nice injection, here is your flag: ${flag(1)}`;
     }
     res.redirect(safeNext(req.body.next));
@@ -49,7 +49,7 @@ exports.register = (req, res) => {
     req.session.userId = user.id;
     req.session.flash = { type: 'success', text: 'Account created. You received 100 EUR of welcome credit!' };
     if (user.role === 'admin') {
-      req.session.loginFlag = flag(6);
+      req.session.profileFlag = flag(6);
       req.session.flash.text += ` Welcome, administrator! Here is your flag: ${flag(6)}`;
     }
     res.redirect('/');
@@ -60,7 +60,7 @@ exports.register = (req, res) => {
 
 exports.logout = (req, res) => req.session.destroy(() => res.redirect('/'));
 
-exports.profile = (req, res) => res.render('auth/profile', { title: 'My account', loginFlag: req.session.loginFlag || null });
+exports.profile = (req, res) => res.render('auth/profile', { title: 'My account', profileFlag: req.session.profileFlag || null });
 
 //Challenges 10,11 e 12
 const TOKEN_SECRET = process.env.CHALLENGE_12_SECRET || 'dev-weak-secret';
