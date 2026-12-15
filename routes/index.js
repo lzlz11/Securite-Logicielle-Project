@@ -44,6 +44,8 @@ router.get('/orders/:id', requireLogin, orders.detail);
 
 router.get('/admin/tools', requireLogin, requireAdmin, admin.showTools);
 router.post('/admin/tools/ping', requireLogin, requireAdmin, admin.ping);
+// CHALLENGE 5: requireAdmin is missing here, the page is only hidden from the menu.
+router.get('/admin/users', requireLogin, admin.users);
 
 // Hidden on purpose (challenge 0): not linked anywhere in the UI.
 router.get('/score-board', scoreboard.show);

@@ -19,9 +19,10 @@ module.exports = {
     return db.prepare(`SELECT ${PUBLIC_FIELDS} FROM users WHERE username = '${username}' AND password = '${hash(password)}'`)
       .get();
   },
-  create({ username, email, password }) {
-    const info = db.prepare('INSERT INTO users (username, email, password) VALUES (?, ?, ?)')
-      .run(username, email, hash(password));
+  ROLES: ['customer', 'admin'],
+  create({ username, email, password, role = 'customer' }) {
+    const info = db.prepare('INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)')
+      .run(username, email, hash(password), role);
     return this.findById(info.lastInsertRowid);
   },
   updateBalance(id, balance) {

@@ -20,6 +20,8 @@
       <% if (user) { %>
         <a href="/orders">Orders</a>
         <% if (user.role === 'admin') { %><a href="/admin/tools">Admin tools</a><% } %>
+        <%# CHALLENGE 5: the link is only hidden for customers, the page itself is not protected. %>
+        <a href="/admin/users" class="admin-only"<%= user.role === 'admin' ? '' : ' hidden' %>>Users</a>
         <a href="/profile"><%= user.username %> · <%= user.balance.toFixed(2) %> €</a>
         <form action="/logout" method="post" class="inline"><button class="link">Logout</button></form>
       <% } else { %>
