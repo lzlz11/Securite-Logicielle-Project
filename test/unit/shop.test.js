@@ -62,10 +62,10 @@ test('cart total applies a coupon and checkout creates an order', async () => {
   assert.equal((await c.get(checkout.location)).status, 200);
 });
 
-test('a customer cannot see the order of another customer', async () => {
+test('a customer sees their own order', async () => {
   const c = await alice();
   assert.equal((await c.get('/orders/1')).status, 200); // alice's seeded order
-  assert.equal((await c.get('/orders/2')).status, 404); // bob's order
+  // Other customers' orders are readable on purpose: challenge 4 (test/unit/access-control.test.js).
 });
 
 test('reviews are HTML-escaped', async () => {

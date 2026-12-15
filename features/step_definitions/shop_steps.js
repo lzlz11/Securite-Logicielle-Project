@@ -33,6 +33,16 @@ When('I ping {string}', async function (host) {
   this.page = await this.client.post('/admin/tools/ping', { host: expand(host) });
 });
 
+When('I register as {string} with the extra field {string} set to {string}', async function (username, field, value) {
+  this.page = await this.client.post('/register', { username, email: `${username}@b.io`, password: 'secret1', [field]: value });
+  assert.equal(this.page.status, 302);
+});
+
+When('I register as {string} with no extra field', async function (username) {
+  this.page = await this.client.post('/register', { username, email: `${username}@b.io`, password: 'secret1' });
+  assert.equal(this.page.status, 302);
+});
+
 When('I submit the flag {string} for challenge {int}', async function (value, id) {
   await this.client.post('/score-board', { challengeId: String(id), flag: value });
 });
