@@ -2,6 +2,7 @@ const User = require('../models/User');
 const flag = require('../config/flags');
 
 const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/');
+const crypto = require('crypto')
 
 exports.showLogin = (req, res) => res.render('auth/login', { title: 'Login', next: req.query.next || '/' });
 
@@ -52,3 +53,115 @@ exports.register = (req, res) => {
 exports.logout = (req, res) => req.session.destroy(() => res.redirect('/'));
 
 exports.profile = (req, res) => res.render('auth/profile', { title: 'My account', loginFlag: req.session.loginFlag || null });
+
+//Challenges 10,11 e 12
+const TOKEN_SECRET = process.env.CHALLENGE_12_SECRET || 'dev-weak-secret';
+
+// Challenge 10 - Weak Password
+exports.showChallenge10 = (req, res) => {
+  res.render('auth/challenge10', { title: 'Challenge 10 - Weak Password', error: null, flag10: null });
+};
+
+exports.submitChallenge10 = (req, res) => {
+  const { username = '', password = '' } = req.body;
+  if (username === 'intern10' && password === 'password123') {
+    return res.render('auth/challenge10', {
+      title: 'Challenge 10 - Weak Password',
+      error: null,
+      flag10: flag(10),
+    });
+  }
+  return res.status(401).render('auth/challenge10', {
+    title: 'Challenge 10 - Weak Password',
+    error: 'Invalid credentials.',
+    flag10: null,
+  });
+};
+
+// Challenge 11 - Remember Me
+exports.showChallenge11 = (req, res) => {
+  const cookieVal = req.cookies && req.cookies.remember_11;
+  let unlocked = false;
+  if (cookieVal) {
+    try {
+      const decoded = Buffer.from(cookieVal, 'base64').toString('utf8');
+      if (decoded === 'ops_lead:admin') unlocked = true;
+    } catch {
+      unlocked = false;
+    }
+  }
+  res.render('auth/challenge11', {
+    title: 'Challenge 11 - Remember Me',
+    error: null,
+    flag11: unlocked ? flag(11) : null,
+  });
+};
+
+exports.submitChallenge11 = (req, res) => {
+  const { username = '', remember = '' } = req.body;
+  if (!username) {
+    return res.status(400).render('auth/challenge11', {
+      title: 'Challenge 11 - Remember Me',
+      error: 'Username is required.',
+      flag11: null,
+    });
+  }
+  if (remember) {
+    const raw = `${username}:user`;
+    res.cookie('remember_11', Buffer.from(raw).toString('base64'), { httpOnly: true, sameSite: 'lax' });
+  }
+  return res.redirect('/challenges/11');
+};
+
+// Challenge 12 - Forged Token
+exports.showChallenge12 = (req, res) => {
+  const sampleToken = signChallenge12Token({ sub: 'guest12', role: 'user' });
+  res.render('auth/challenge12', {
+    title: 'Challenge 12 - Forged Token',
+    sampleToken,
+    error: null,
+    flag12: null,
+  });
+};
+
+exports.submitChallenge12 = (req, res) => {
+  const { token = '' } = req.body;
+  const claims = verifyChallenge12Token(token.trim());
+  const sampleToken = signChallenge12Token({ sub: 'guest12', role: 'user' });
+  if (claims && claims.role === 'admin') {
+    return res.render('auth/challenge12', {
+      title: 'Challenge 12 - Forged Token',
+      sampleToken,
+      error: null,
+      flag12: flag(12),
+    });
+  }
+  return res.status(401).render('auth/challenge12', {
+    title: 'Challenge 12 - Forged Token',
+    sampleToken,
+    error: 'Token missing, invalid, or lacks admin privileges.',
+    flag12: null,
+  });
+};
+
+const signChallenge12Token = (payloadObj) => {
+  const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+};
+
+const verifyChallenge12Token = (token) => {
+  if (typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expectedSig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  const sigBuf = Buffer.from(sig || '');
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+};

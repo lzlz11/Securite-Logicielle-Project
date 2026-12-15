@@ -21,6 +21,14 @@ router.post('/register', auth.register);
 router.post('/logout', auth.logout);
 router.get('/profile', requireLogin, auth.profile);
 
+// Challenges 10-12: Broken Authentication routes mapped to controller handlers.
+router.get('/challenges/10', auth.showChallenge10);
+router.post('/challenges/10', auth.submitChallenge10);
+router.get('/challenges/11', auth.showChallenge11);
+router.post('/challenges/11', auth.submitChallenge11);
+router.get('/challenges/12', auth.showChallenge12);
+router.post('/challenges/12', auth.submitChallenge12);
+
 router.get('/products', products.list);
 router.get('/products/:id', products.detail);
 router.post('/products/:id/reviews', requireLogin, products.addReview);
