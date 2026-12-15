@@ -1,0 +1,34 @@
+// Challenges 7-9 (owner C): Cross-Site Scripting.
+// Each test shows the attack works and that normal use still works.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { startShop } = require('../helpers/server');
+const { Client } = require('../helpers/client');
+const flag = require('../../config/flags');
+
+let shop;
+before(async () => { shop = await startShop(); });
+after(() => shop.close());
+
+// Challenge 7 - Echo Echo (reflected XSS in the product search heading)
+const search = async (q) => (await new Client(shop.url).get(`/products?q=${encodeURIComponent(q)}`)).text;
+
+test('7: the search term is reflected without HTML escaping', async () => {
+  const payload = '<script>alert(document.cookie)</script>';
+  const html = await search(payload);
+  assert.ok(html.includes(payload), 'the payload should be reflected verbatim, not escaped');
+});
+
+test('7: the loyalty cookie holding flag 7 is exposed to JavaScript (not HttpOnly)', async () => {
+  const res = await fetch(`${shop.url}/products`, { redirect: 'manual' });
+  const loyalty = res.headers.getSetCookie().find((c) => c.startsWith('cm_loyalty='));
+  assert.ok(loyalty, 'cm_loyalty cookie should be set on the shop pages');
+  assert.equal(decodeURIComponent(loyalty.split(';')[0].slice('cm_loyalty='.length)), flag(7));
+  assert.ok(!/httponly/i.test(loyalty), 'cm_loyalty must not be HttpOnly, so injected script can read it');
+});
+
+test('7: a normal search still lists matching products and leaks no flag', async () => {
+  const html = await search('mug');
+  assert.match(html, /Coffee Mug/);
+  assert.doesNotMatch(html, /CMCTF\{/);
+});

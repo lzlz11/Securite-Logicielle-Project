@@ -12,7 +12,7 @@ module.exports = [
   { id: 4, owner: 'B', category: 'Broken Access Control', difficulty: 1, name: "Someone Else's Order", description: 'Read an order that is not yours.', hint: 'Order ids are just numbers in the URL.' },
   { id: 5, owner: 'B', category: 'Broken Access Control', difficulty: 2, name: 'Hidden Back Office', description: 'Reach the user management page without being admin.', hint: 'Hiding a menu item is not access control.' },
   { id: 6, owner: 'B', category: 'Broken Access Control', difficulty: 3, name: 'Self-Promotion', description: 'Register an account that is already an administrator.', hint: 'Does the server only take the fields shown in the form?' },
-  { id: 7, owner: 'C', category: 'XSS', difficulty: 1, name: 'Echo Echo', description: 'Make the search page run your JavaScript.', hint: 'Your search term is printed back on the page.' },
+  { id: 7, owner: 'C', category: 'XSS', difficulty: 1, name: 'Echo Echo', description: 'Make the search page run your JavaScript.', hint: 'Your search term is printed back on the page.', implemented: true },
   { id: 8, owner: 'C', category: 'XSS', difficulty: 2, name: 'Poisoned Review', description: 'An admin reads new reviews every minute. Steal their cookie.', hint: 'Stored XSS + a request to a server you control (or the shop itself).' },
   { id: 9, owner: 'C', category: 'XSS', difficulty: 3, name: 'Avatar Bomb', description: 'Upload an avatar that executes script.', hint: 'An image does not have to be a bitmap.' },
   { id: 10, owner: 'D', category: 'Broken Authentication', difficulty: 1, name: 'Weak Password', description: "Log in as the shop manager.", hint: 'People still use the top 100 passwords.' },
