@@ -141,9 +141,9 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 | 7 | XSS | ★ | Echo Echo | done |
 | 8 | XSS | ★★ | Poisoned Review | todo |
 | 9 | XSS | ★★★ | Avatar Bomb | todo |
-| 10 | Broken Authentication | ★ | Weak Password | todo |
-| 11 | Broken Authentication | ★★ | Remember Me | todo |
-| 12 | Broken Authentication | ★★★ | Forged Token | todo |
+| 10 | Broken Authentication | ★ | Weak Password | done |
+| 11 | Broken Authentication | ★★ | Remember Me | done |
+| 12 | Broken Authentication | ★★★ | Forged Token | done |
 | 13 | Business Logic | ★ | Negative Shopping | todo |
 | 14 | Business Logic | ★★ | Infinite Coupon | todo |
 | 15 | Path Traversal | ★★★ | Invoice Escape | todo |
