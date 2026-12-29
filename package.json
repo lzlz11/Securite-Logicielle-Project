@@ -16,7 +16,8 @@
   "dependencies": {
     "ejs": "^7.0.2",
     "express": "^4.22.3",
-    "express-session": "^1.19.0"
+    "express-session": "^1.19.0",
+    "jsdom": "^31.3.0"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",
