@@ -9,6 +9,7 @@ const cart = require('../controllers/cartController');
 const orders = require('../controllers/orderController');
 const scoreboard = require('../controllers/scoreboardController');
 const admin = require('../controllers/adminController');
+const avatar = require('../controllers/avatarController');
 
 const router = express.Router();
 
@@ -20,6 +21,9 @@ router.get('/register', auth.showRegister);
 router.post('/register', auth.register);
 router.post('/logout', auth.logout);
 router.get('/profile', requireLogin, auth.profile);
+// CHALLENGE 9: upload an avatar, and the shop serves uploaded files back from the same origin.
+router.post('/profile/avatar', requireLogin, avatar.upload, avatar.saveAvatar);
+router.get('/uploads/:name', avatar.serve);
 
 // Challenges 10-12: Broken Authentication routes mapped to controller handlers.
 router.get('/challenges/10', auth.showChallenge10);

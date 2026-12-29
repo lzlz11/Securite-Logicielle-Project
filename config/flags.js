@@ -11,6 +11,7 @@ const DEFAULTS = {
   6: 'CMCTF{m4ss_4ss1gnm3nt_pr0m0t10n}',
   7: 'CMCTF{r3fl3ct3d_scr1pt_3ch0}',
   8: 'CMCTF{st0r3d_xss_c00k13_m0nst3r}',
+  9: 'CMCTF{svg_1s_n0t_4n_1m4g3}',
   10: 'CMCTF{p4ssw0rd123_1s_n0t_s4f3}',
   11: 'CMCTF{b4s364_1s_n0t_3ncrypt10n}',
   12: 'CMCTF{jwt_n0n3_0f_y0ur_bus1n3ss}',
