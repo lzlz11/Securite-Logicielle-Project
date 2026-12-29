@@ -14,6 +14,8 @@ services:
       # The root filesystem is read-only: everything that is written goes to the /tmp tmpfs.
       DB_FILE: /tmp/campusmart.db
       SERVER_FLAG_FILE: /tmp/flag_s3rv3r.txt
+      # CHALLENGE 8: run the admin bot that reads new reviews (stored XSS victim).
+      ENABLE_BOT: "1"
       # Flags can be overridden here, e.g. FLAG_1: CMCTF{...}
     read_only: true
     tmpfs:

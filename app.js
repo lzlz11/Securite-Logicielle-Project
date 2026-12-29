@@ -49,9 +49,17 @@ function start(port = config.port) {
   reset(); // fresh database on every start
   // CHALLENGE 3: the flag lives in a file that only command injection can read.
   fs.writeFileSync(config.serverFlagFile, `${flag(3)}\n`);
-  return app.listen(port, () => {
+  const server = app.listen(port, () => {
     if (require.main === module) console.log(`CampusMart running on http://localhost:${port}`);
+    // CHALLENGE 8: start the admin bot that reads new reviews (enabled in the deployed container).
+    if (process.env.ENABLE_BOT) {
+      require('./bot/admin-bot').startBot({
+        baseUrl: `http://localhost:${server.address().port}`,
+        intervalMs: Number(process.env.BOT_INTERVAL_MS) || 60000,
+      });
+    }
   });
+  return server;
 }
 
 module.exports = { app, start };

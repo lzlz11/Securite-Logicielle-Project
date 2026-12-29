@@ -17,7 +17,8 @@
 <% reviews.forEach(r => { %>
   <div class="review">
     <div><strong><%= r.username %></strong> <span class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></span> <span class="muted small"><%= r.created_at %></span></div>
-    <p><%= r.comment %></p>
+    <%# CHALLENGE 8: the stored review is printed unescaped, so a comment with a script tag runs for everyone who views it, including the admin bot (stored XSS). %>
+    <p><%- r.comment %></p>
   </div>
 <% }) %>
 <% if (user) { %>
