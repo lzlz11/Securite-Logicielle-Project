@@ -68,12 +68,12 @@ test('a customer sees their own order', async () => {
   // Other customers' orders are readable on purpose: challenge 4 (test/unit/access-control.test.js).
 });
 
-test('reviews are HTML-escaped', async () => {
+test('reviews are rendered as raw HTML (challenge 8: stored XSS)', async () => {
   const c = await alice();
   await c.post('/products/5/reviews', { rating: '4', comment: '<b>bold</b>' });
   const page = (await c.get('/products/5')).text;
-  assert.match(page, /&lt;b&gt;bold/);
-  assert.doesNotMatch(page, /<b>bold<\/b>/);
+  assert.match(page, /<b>bold<\/b>/);
+  assert.doesNotMatch(page, /&lt;b&gt;bold/);
 });
 
 test('the scoreboard accepts the tutorial flag and rejects a wrong one', async () => {
