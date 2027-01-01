@@ -1,5 +1,6 @@
 <%- include('../partials/header') %>
 <h1>Order #<%= order.id %></h1>
+<% if (idorFlag) { %><div class="flash success">This is not your order! Flag: <code><%= idorFlag %></code></div><% } %>
 <p class="muted"><%= order.created_at %> · <%= order.status %></p>
 <table class="table">
   <tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Total</th></tr>

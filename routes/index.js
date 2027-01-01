@@ -9,6 +9,7 @@ const cart = require('../controllers/cartController');
 const orders = require('../controllers/orderController');
 const scoreboard = require('../controllers/scoreboardController');
 const admin = require('../controllers/adminController');
+const avatar = require('../controllers/avatarController');
 
 const router = express.Router();
 
@@ -20,6 +21,17 @@ router.get('/register', auth.showRegister);
 router.post('/register', auth.register);
 router.post('/logout', auth.logout);
 router.get('/profile', requireLogin, auth.profile);
+// CHALLENGE 9: upload an avatar, and the shop serves uploaded files back from the same origin.
+router.post('/profile/avatar', requireLogin, avatar.upload, avatar.saveAvatar);
+router.get('/uploads/:name', avatar.serve);
+
+// Challenges 10-12: Broken Authentication routes mapped to controller handlers.
+router.get('/challenges/10', auth.showChallenge10);
+router.post('/challenges/10', auth.submitChallenge10);
+router.get('/challenges/11', auth.showChallenge11);
+router.post('/challenges/11', auth.submitChallenge11);
+router.get('/challenges/12', auth.showChallenge12);
+router.post('/challenges/12', auth.submitChallenge12);
 
 router.get('/products', products.list);
 router.get('/products/:id', products.detail);
@@ -36,6 +48,8 @@ router.get('/orders/:id', requireLogin, orders.detail);
 
 router.get('/admin/tools', requireLogin, requireAdmin, admin.showTools);
 router.post('/admin/tools/ping', requireLogin, requireAdmin, admin.ping);
+// CHALLENGE 5: requireAdmin is missing here, the page is only hidden from the menu.
+router.get('/admin/users', requireLogin, admin.users);
 
 // Hidden on purpose (challenge 0): not linked anywhere in the UI.
 router.get('/score-board', scoreboard.show);

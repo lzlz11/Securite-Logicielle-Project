@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<form method="post" action="/challenges/11" class="panel narrow">
+  <h1>Challenge 11 - Remember Me</h1>
+  <p class="muted small">Inspect how persistent session cookies are issued and evaluated.</p>
+  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+  <% if (flag11) { %><div class="flash success">Flag: <code><%= flag11 %></code></div><% } %>
+  <label>Username <input name="username" type="text" required autofocus></label>
+  <label><input name="remember" type="checkbox" value="1"> Remember me</label>
+  <button class="btn">Continue</button>
+</form>
+<%- include('../partials/footer') %>

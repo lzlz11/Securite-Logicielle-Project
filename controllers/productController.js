@@ -1,9 +1,13 @@
 const Product = require('../models/Product');
 const Review = require('../models/Review');
+const flag = require('../config/flags');
 
 exports.list = (req, res) => {
   const q = (req.query.q || '').trim();
   const category = req.query.category || '';
+  // CHALLENGE 7: a "loyalty" cookie with sensitive data is left readable by JavaScript
+  // (httpOnly: false), so the reflected XSS in the search heading can steal it.
+  res.cookie('cm_loyalty', flag(7), { httpOnly: false, sameSite: 'lax' });
   let products;
   let searchError = null;
   try {

@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<h1>User management</h1>
+<% if (backOfficeFlag) { %><div class="flash success">You are not an administrator! Flag: <code><%= backOfficeFlag %></code></div><% } %>
+<table class="table">
+  <tr><th>#</th><th>Username</th><th>Email</th><th>Role</th><th>Credit</th><th>Member since</th></tr>
+  <% users.forEach(u => { %>
+  <tr><td><%= u.id %></td><td><%= u.username %></td><td><%= u.email %></td><td><%= u.role %></td><td><%= u.balance.toFixed(2) %> €</td><td><%= u.created_at %></td></tr>
+  <% }) %>
+</table>
+<%- include('../partials/footer') %>

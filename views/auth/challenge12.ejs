@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<form method="post" action="/challenges/12" class="panel narrow">
+  <h1>Challenge 12 - Forged Token</h1>
+  <p class="muted small">Submit a session or access token for server-side validation.</p>
+  <% if (sampleToken) { %>
+    <p class="muted small">
+      Sample token:
+      <code style="display: block; overflow-wrap: anywhere; word-break: break-word;"><%= sampleToken %></code>
+    </p>
+  <% } %>
+  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+  <% if (flag12) { %><div class="flash success">Flag: <code><%= flag12 %></code></div><% } %>
+  <label>Token <input name="token" type="text" required autofocus></label>
+  <button class="btn">Validate token</button>
+</form>
+<%- include('../partials/footer') %>

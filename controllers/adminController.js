@@ -1,4 +1,6 @@
 const { exec } = require('child_process');
+const User = require('../models/User');
+const flag = require('../config/flags');
 
 // Characters and words the developer thought were "dangerous".
 const BLACKLIST = [';', '&', ' ', 'cat', 'flag'];
@@ -19,4 +21,10 @@ exports.ping = (req, res) => {
   exec(`ping -c 1 ${host}`, { timeout: 5000, maxBuffer: 64 * 1024 }, (err, stdout, stderr) => {
     render(`${stdout}${stderr}` || (err ? err.message : ''), null);
   });
+};
+
+// CHALLENGE 5: this page trusts the menu to keep customers away (see routes/index.js).
+exports.users = (req, res) => {
+  const backOfficeFlag = res.locals.user.role !== 'admin' ? flag(5) : null;
+  res.render('admin/users', { title: 'User management', users: User.all(), backOfficeFlag });
 };
