@@ -28,3 +28,11 @@ Feature: Score board
     And I submit the real flag of challenge 5
     And I submit the real flag of challenge 6
     Then the scoreboard shows "3 of 16 solved"
+
+  Scenario: The score survives a login and a logout
+    Given I am a visitor
+    When I submit the real flag of challenge 1
+    And I log in with username "alice" and password "alice2026!"
+    Then the scoreboard shows "1 of 16 solved"
+    When I log out
+    Then the scoreboard shows "1 of 16 solved"

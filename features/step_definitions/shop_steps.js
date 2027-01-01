@@ -22,6 +22,10 @@ When('I log in with username {string} and password {string}', async function (us
   this.page = await this.client.login(username, password);
 });
 
+When('I log out', async function () {
+  this.page = await this.client.post('/logout', {});
+});
+
 When('I search for {string}', async function (term) {
   this.page = await this.client.get(`/products?q=${encodeURIComponent(term)}`);
 });
