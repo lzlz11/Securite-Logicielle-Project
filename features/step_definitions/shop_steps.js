@@ -101,14 +101,12 @@ When('I post the review {string} on product {int}', async function (comment, pro
 
 When('the admin bot reads the new reviews', async function () {
   const bot = startBot({ baseUrl: this.shop.url, intervalMs: 10000000 });
-  await new Promise((r) => setTimeout(r, 300));
   await bot.tick();
-  await new Promise((r) => setTimeout(r, 500));
   bot.stop();
 });
 
 Then('product {int} shows the flag of challenge {int}', async function (productId, id) {
-  const page = (await this.client.get(`/products/${productId}`)).text;
+  const page = await this.client.waitFor(`/products/${productId}`, flag(id));
   assert.ok(page.includes(flag(id)), `flag ${id} not found on product ${productId}`);
 });
 
