@@ -52,6 +52,8 @@ jobs:
           test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$id")" = true
           docker inspect -f '{{.HostConfig.CapDrop}}' "$id" | grep -q ALL
           ! docker exec "$id" touch /app/x
+      - name: Self-healing (health check, watchdog, nightly reset)
+        run: bash test/recovery.sh
       - name: Logs on failure
         if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.local.yml logs

@@ -35,19 +35,20 @@ Scenarios that need a POSIX shell are tagged `@posix` (skipped on Windows, run i
 ```bash
 npm ci                 # install
 npm run lint           # ESLint (recommended rules)
-npm run check:text     # fails on non-English text or AI attribution in tracked files
+npm run check:text     # fails on non-English text in tracked files
 npm test               # unit tests
 npm run bdd            # Cucumber scenarios
 bash test/smoke.sh     # against a running server (default http://localhost:3000)
+bash test/recovery.sh  # health check, watchdog and reset (Linux, stack up with the local port)
 ```
 
 The same checks run in GitHub Actions on every pull request (`.github/workflows/ci.yml`), plus a
-Docker build with the hardened compose file, the smoke test and every solve script.
+Docker build with the hardened compose file, the smoke test, every solve script and
+`test/recovery.sh`.
 
 ## Rules for the content
 
 - English only: code, comments, commit messages, write-ups.
-- No generated-by notes, no co-author trailers.
 - Flags only in `config/flags.js` (defaults) and `solutions/FLAGS.md`; their SHA-256 in
   `config/flag-hashes.json`. `test/unit/challenges.test.js` checks that the three agree.
 
