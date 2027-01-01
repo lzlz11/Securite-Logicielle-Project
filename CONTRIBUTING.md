@@ -35,7 +35,7 @@ Scenarios that need a POSIX shell are tagged `@posix` (skipped on Windows, run i
 ```bash
 npm ci                 # install
 npm run lint           # ESLint (recommended rules)
-npm run check:text     # fails on non-English text or AI attribution in tracked files
+npm run check:text     # fails on non-English text in tracked files
 npm test               # unit tests
 npm run bdd            # Cucumber scenarios
 bash test/smoke.sh     # against a running server (default http://localhost:3000)
@@ -49,7 +49,6 @@ Docker build with the hardened compose file, the smoke test, every solve script 
 ## Rules for the content
 
 - English only: code, comments, commit messages, write-ups.
-- No generated-by notes, no co-author trailers.
 - Flags only in `config/flags.js` (defaults) and `solutions/FLAGS.md`; their SHA-256 in
   `config/flag-hashes.json`. `test/unit/challenges.test.js` checks that the three agree.
 

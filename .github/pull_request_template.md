@@ -12,7 +12,7 @@
 - [ ] `implemented: true` set in `config/challenges.js`
 - [ ] Write-up `solutions/<n>-<name>.md` and solve script `solutions/<n>-<name>.js`
 - [ ] Unit tests and a Gherkin feature (attacker and normal user scenarios)
-- [ ] Everything in English, no generated-by notes or co-author trailers
+- [ ] Everything in English
 
 **Do not merge this PR yourself.** Ask Mouzheng (@petitlang) for a review; only Mouzheng merges.
 Merging into `main` deploys automatically to the shared server.
