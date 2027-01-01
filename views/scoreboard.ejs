@@ -18,7 +18,7 @@
     <td><%= c.id %></td>
     <td>
       <strong><%= c.name %></strong>
-      <div class="muted small"><%= c.description %></div>
+      <div class="muted small"><%= c.description %><% if (c.page) { %> <a href="<%= c.page %>">Open the page</a><% } %></div>
       <details class="small"><summary>Hint</summary><%= c.hint %></details>
       <% if (result && result.id === c.id) { %>
         <div class="flash <%= result.ok ? 'success' : 'error' %> small"><%= result.ok ? 'Correct flag!' : 'Wrong flag, try again.' %></div>

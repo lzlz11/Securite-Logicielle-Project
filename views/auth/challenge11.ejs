@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <form method="post" action="/challenges/11" class="panel narrow">
   <h1>Challenge 11 - Remember Me</h1>
-  <p class="muted small">Inspect how persistent session cookies are issued and evaluated.</p>
+  <p class="muted small">The administrator of this page is <code>ops_lead</code>. Tick the box, then look at your cookies.</p>
   <% if (error) { %><div class="flash error"><%= error %></div><% } %>
   <% if (flag11) { %><div class="flash success">Flag: <code><%= flag11 %></code></div><% } %>
   <label>Username <input name="username" type="text" required autofocus></label>
