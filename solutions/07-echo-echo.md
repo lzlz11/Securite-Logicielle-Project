@@ -1,7 +1,7 @@
 # Challenge 7 - Echo Echo (XSS, easy)
 
 **Goal:** make the product search page run your JavaScript.
-**Flag:** `CMCTF{r3fl3ct3d_scr1pt_3ch0}` (read from the `cm_loyalty` cookie by the injected script).
+**Flag:** `CMCTF{r3fl3ct3d_scr1pt_3ch0}` (in the `cm_loyalty` cookie of a support employee).
 
 ## Vulnerability
 
@@ -15,40 +15,32 @@ Every other template uses `<%= ... %>`, which HTML-escapes its output. Here the 
 written straight into the page, so any HTML in `q` becomes part of the document. This is a
 **reflected XSS**: the attack travels in the URL and is echoed back in the response.
 
-To make the impact concrete, `controllers/productController.js` sets a `cm_loyalty` cookie that
-is **not** `HttpOnly`, so client-side JavaScript can read it:
+To make the impact concrete, the shop uses a `cm_loyalty` cookie that is **not** `HttpOnly`, so
+client-side JavaScript can read it. The player's own cookie is worthless (`cm_loyalty=guest`): as
+in a real attack, the value is in the browser of the **victim**. Here the victim is the support
+team. The button **Report this page to support** under the results sends the search to
+`POST /products/report`, and `bot/visitor.js` opens the same page in a headless browser whose
+`cm_loyalty` cookie is the flag. Support then tells the player whether a pop-up appeared.
 
-```js
-res.cookie('cm_loyalty', flag(7), { httpOnly: false, sameSite: 'lax' });
-```
-
-In a real shop this would be a session or tracking cookie; stealing it lets an attacker hijack
-the victim's account.
+In a real shop this would be a session cookie; stealing it lets an attacker hijack the account.
 
 ## Exploitation
 
 1. Search for a harmless probe first, e.g. `"><h1>test`, and notice it is rendered as real
    HTML in the "Results for ..." heading instead of being escaped.
-2. Open the following URL (or send it to a victim):
-
-   ```
-   /products?q=<script>alert(document.cookie)</script>
-   ```
-
-   The script runs and shows the `cm_loyalty` cookie, which contains the flag.
-3. A realistic payload exfiltrates the cookie instead of showing it. Because the lab container
-   has no internet access, send it back to the shop itself, for example as a review on a product
-   you own:
+2. Search for:
 
    ```html
-   <script>
-     fetch('/products/5/reviews', {
-       method: 'POST',
-       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-       body: 'rating=5&comment=' + encodeURIComponent(document.cookie)
-     });
-   </script>
+   <script>alert(document.cookie)</script>
    ```
+
+   The script runs and shows `cm_loyalty=guest`: the page is vulnerable, but this is our cookie.
+3. Click **Report this page to support**. The script runs in their browser and the answer shows
+   their cookie: `Support opened it and got a pop-up: cm_loyalty=CMCTF{...}`.
+
+Event handlers work too, e.g. `<img src=x onerror=alert(document.cookie)>`. Reading the page source
+or the response headers is not enough: the flag is never sent to the player's browser before a
+script has run on the other side.
 
 Solve script: `node solutions/07-echo-echo.js [base_url]` (prints the flag).
 

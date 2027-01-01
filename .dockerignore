@@ -1,5 +1,7 @@
 node_modules
 solutions
+test
+features
 data/*.db
 .git
 *.md

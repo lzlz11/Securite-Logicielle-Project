@@ -10,4 +10,10 @@
 <div class="grid">
   <% products.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
 </div>
+<% if (q) { %>
+<form class="muted small" method="post" action="/products/report">
+  <input type="hidden" name="q" value="<%= q %>">
+  Something wrong with these results? <button class="btn ghost small">Report this page to support</button> Support opens it right away.
+</form>
+<% } %>
 <%- include('../partials/footer') %>

@@ -1,5 +1,6 @@
-# Hardened setup. The app is vulnerable on purpose (challenge 3 even gives players a shell),
-# so the container is locked down and cannot reach the host, the LAN or the internet.
+# Hardened setup. The app is vulnerable on purpose (challenge 3 even gives players a shell, in the
+# admin-tools container), so the containers are locked down and cannot reach the host, the LAN or
+# the internet.
 #
 # This file publishes no port. For local development add docker-compose.local.yml:
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
@@ -24,7 +25,11 @@ services:
     environment:
       # The root filesystem is read-only: everything that is written goes to the /tmp tmpfs.
       DB_FILE: /tmp/campusmart.db
-      SERVER_FLAG_FILE: /tmp/flag_s3rv3r.txt
+      # CHALLENGE 3: the ping command runs in the admin-tools container below.
+      TOOLS_URL: http://admin-tools:3001
+      UPLOAD_DIR: /tmp/campusmart-uploads
+      # "Reset the shop" empties this directory.
+      SCRATCH_DIR: /tmp
       # CHALLENGE 8: run the admin bot that reads new reviews (stored XSS victim).
       ENABLE_BOT: "1"
       # Flags can be overridden here, e.g. FLAG_1: CMCTF{...}
@@ -35,16 +40,41 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    sysctls:
-      # Lets the unprivileged user ping without CAP_NET_RAW (Docker's default, made explicit).
-      net.ipv4.ping_group_range: "0 2147483647"
     pids_limit: 128
     mem_limit: 512m
     cpus: 1.0
     networks:
       - ctf_internal
 
+  # CHALLENGE 3: runs the ping command of the admin tools. Players get a shell in this container, so
+  # it holds no shop code, no database and no flag but the one of challenge 3.
+  admin-tools:
+    build: ./tools
+    image: campusmart-tools:latest
+    restart: unless-stopped
+    init: true
+    # A player can freeze the server. Then the check ends it, and Docker starts the container again.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/',{signal:AbortSignal.timeout(4000)}).catch(()=>{process.kill(-1,'SIGKILL');process.exit(1)})"]
+      interval: 30s
+      timeout: 8s
+    read_only: true
+    tmpfs:
+      - /tmp:size=4m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      # Lets the unprivileged user ping without CAP_NET_RAW (Docker's default, made explicit).
+      net.ipv4.ping_group_range: "0 2147483647"
+    pids_limit: 64
+    mem_limit: 192m
+    cpus: 0.5
+    networks:
+      - ctf_internal
+
 networks:
   ctf_internal:
-    # No route to the outside world: a shell in the container cannot connect anywhere.
+    # No route to the outside world: a shell in a container cannot connect anywhere.
     internal: true

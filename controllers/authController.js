@@ -1,8 +1,19 @@
 const User = require('../models/User');
+const Challenge = require('../models/Challenge');
 const flag = require('../config/flags');
 
 const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/');
 const crypto = require('crypto')
+
+// Login and logout start a fresh session (no session fixation). The scoreboard progress belongs to
+// the player, not to the shop account, so it moves to the new session.
+const renewSession = (req, done) => {
+  const solved = Challenge.solvedIds(req.session);
+  req.session.regenerate(() => {
+    req.session.solved = solved;
+    done();
+  });
+};
 
 exports.showLogin = (req, res) => res.render('auth/login', { title: 'Login', next: req.query.next || '/' });
 
@@ -17,7 +28,7 @@ exports.login = (req, res) => {
   if (!user) {
     return res.status(401).render('auth/login', { title: 'Login', next: req.body.next, error: 'Invalid username or password.', username });
   }
-  req.session.regenerate(() => {
+  renewSession(req, () => {
     req.session.userId = user.id;
     req.session.flash = { type: 'success', text: `Welcome back, ${user.username}!` };
     // CHALLENGE 1: the administrator's password is random, so reaching the admin account from
@@ -58,7 +69,7 @@ exports.register = (req, res) => {
   }
 };
 
-exports.logout = (req, res) => req.session.destroy(() => res.redirect('/'));
+exports.logout = (req, res) => renewSession(req, () => res.redirect('/'));
 
 exports.profile = (req, res) => res.render('auth/profile', { title: 'My account', profileFlag: req.session.profileFlag || null });
 

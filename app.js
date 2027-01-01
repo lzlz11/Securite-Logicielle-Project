@@ -9,15 +9,13 @@ ZHANG Hongdao
 DO NASCIMENTO RODRIGUES BARBOSA Helton 
 
 */
-const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const config = require('./config');
-const { reset } = require('./models/db');
+const Shop = require('./models/Shop');
 const locals = require('./middlewares/locals');
 const routes = require('./routes');
-const flag = require('./config/flags');
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -46,17 +44,18 @@ app.use((err, req, res, next) => {
 
 // Resets the shop and starts listening. Returns the http.Server (port 0 = random port).
 function start(port = config.port) {
-  reset(); // fresh database on every start
-  // CHALLENGE 3: the flag lives in a file that only command injection can read.
-  fs.writeFileSync(config.serverFlagFile, `${flag(3)}\n`);
+  Shop.restore(); // clean shop on every start
   const server = app.listen(port, () => {
     if (require.main === module) console.log(`CampusMart running on http://localhost:${port}`);
     // CHALLENGE 8: start the admin bot that reads new reviews (enabled in the deployed container).
     if (process.env.ENABLE_BOT) {
-      require('./bot/admin-bot').startBot({
+      const startBot = () => require('./bot/admin-bot').startBot({
         baseUrl: `http://localhost:${server.address().port}`,
         intervalMs: Number(process.env.BOT_INTERVAL_MS) || 60000,
       });
+      let bot = startBot();
+      // The bot remembers the reviews it has read and its own login: a reset needs a new one.
+      Shop.onRestore(() => { bot.stop(); bot = startBot(); });
     }
   });
   return server;

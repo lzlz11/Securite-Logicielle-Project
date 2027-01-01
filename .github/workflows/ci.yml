@@ -52,6 +52,8 @@ jobs:
           test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$id")" = true
           docker inspect -f '{{.HostConfig.CapDrop}}' "$id" | grep -q ALL
           ! docker exec "$id" touch /app/x
+      - name: The shell of challenge 3 reaches no other flag
+        run: bash test/isolation.sh
       - name: Self-healing (health check, watchdog, nightly reset)
         run: bash test/recovery.sh
       - name: Logs on failure
