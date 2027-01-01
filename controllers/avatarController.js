@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 const { db } = require('../models/db');
+const { visit } = require('../bot/visitor');
 const config = require('../config');
 const flag = require('../config/flags');
 
@@ -19,25 +20,30 @@ const upload = multer({ storage });
 
 exports.upload = upload.single('avatar');
 
-// CHALLENGE 9: an SVG is allowed as an avatar, and an SVG can contain a <script>.
-exports.saveAvatar = (req, res) => {
-  if (req.file) {
-    db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(`/uploads/${req.file.filename}`, res.locals.user.id);
+// CHALLENGE 9: an SVG is allowed as an avatar, and an SVG can contain a <script>. A moderator opens
+// every new SVG on the shop's own origin; the flag is in the moderator's cookie, which a script can
+// read (not HttpOnly).
+exports.saveAvatar = async (req, res, next) => {
+  if (!req.file) return res.redirect('/profile');
+  const avatar = `/uploads/${req.file.filename}`;
+  try {
+    db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(avatar, res.locals.user.id);
+    let text = 'Avatar updated.';
+    if (avatar.endsWith('.svg')) {
+      text += ` ${await visit('A moderator', req.socket.localPort, avatar, `cm_secret=${flag(9)}`)}`;
+    }
+    req.session.flash = { type: 'success', text };
+    res.redirect('/profile');
+  } catch (e) {
+    next(e);
   }
-  res.redirect('/profile');
 };
 
 exports.serve = (req, res) => {
   const name = path.basename(req.params.name); // basename stops ../ path traversal
   const file = path.join(UPLOAD_DIR, name);
   if (!fs.existsSync(file)) return res.status(404).send('Not found');
-  const ext = path.extname(name).toLowerCase();
-  if (ext === '.svg') {
-    // CHALLENGE 9: the SVG is served inline from the shop's own origin, and a sensitive cookie is
-    // left readable by script (not HttpOnly). Opening the SVG runs its script, which can read the
-    // cookie with document.cookie.
-    res.cookie('cm_secret', flag(9), { httpOnly: false, sameSite: 'lax' });
-  }
-  res.type(TYPES[ext] || 'application/octet-stream');
+  // CHALLENGE 9: an SVG is served inline from the shop's own origin, so opening it runs its script.
+  res.type(TYPES[path.extname(name).toLowerCase()] || 'application/octet-stream');
   return res.sendFile(file);
 };

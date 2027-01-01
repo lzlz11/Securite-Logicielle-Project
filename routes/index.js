@@ -34,6 +34,8 @@ router.get('/challenges/12', auth.showChallenge12);
 router.post('/challenges/12', auth.submitChallenge12);
 
 router.get('/products', products.list);
+// CHALLENGE 7: report a search to support, who opens it.
+router.post('/products/report', products.report);
 router.get('/products/:id', products.detail);
 router.post('/products/:id/reviews', requireLogin, products.addReview);
 
