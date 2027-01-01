@@ -47,9 +47,8 @@ test('a review (challenge 8) cannot read the files of the shop', async () => {
     + `body:'rating=5&comment='+encodeURIComponent(${steal('fetch')})})</script>`;
   await c.post('/products/4/reviews', { rating: '5', comment });
   await bot.tick();
-  await new Promise((r) => setTimeout(r, 500));
+  const page = await c.waitFor('/products/4', '<p>refused');
   bot.stop();
-  const page = (await c.get('/products/4')).text;
   assert.match(page, /<p>refused/);
   assert.doesNotMatch(page, /<p>CMCTF/);
 });

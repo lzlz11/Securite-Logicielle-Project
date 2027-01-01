@@ -68,7 +68,6 @@ test('8: a stored review is rendered without HTML escaping', async () => {
 
 test('8: a stored review runs in the admin bot and steals its cookie (flag 8)', async () => {
   const bot = startBot({ baseUrl: shop.url, intervalMs: 10000000 });
-  await new Promise((r) => setTimeout(r, 300)); // let the first pass (login + seeded reviews) finish
 
   // The attacker plants a review whose script sends the admin's cookie back as a new review.
   const attacker = new Client(shop.url);
@@ -79,10 +78,8 @@ test('8: a stored review runs in the admin bot and steals its cookie (flag 8)', 
   await attacker.post('/products/4/reviews', { rating: '5', comment: payload });
 
   await bot.tick(); // the admin reads the new review; the script runs in its session
-  await new Promise((r) => setTimeout(r, 500)); // let the exfiltration request complete
+  const page = await new Client(shop.url).waitFor('/products/4', flag(8));
   bot.stop();
-
-  const page = (await new Client(shop.url).get('/products/4')).text;
   assert.ok(page.includes(flag(8)), 'the admin cookie (flag 8) should be stolen and posted back');
 });
 
