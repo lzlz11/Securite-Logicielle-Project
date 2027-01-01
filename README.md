@@ -25,8 +25,24 @@ npm install
 npm start
 ```
 
-The database is reset to its initial state every time the server starts.
+The shop is reset to its initial state every time the server starts, and players can reset it
+themselves (see [Playing again](#playing-again-reset)).
 Challenge 3 runs shell commands, so it only works when the server runs on Linux (Docker).
+
+## Playing again (reset)
+
+All players share one shop, so solved challenges leave traces: stolen flags in public reviews, used
+coupons, taken usernames, files deleted by a shell. The button **Reset the shop** at the bottom of
+the score board puts everything back to the initial state:
+
+- It is for **the whole site and every player**: accounts, orders, reviews, coupons, avatars, the
+  challenge 3 flag file and all scores. Everyone is logged out.
+- Anyone can use it, after a confirmation, at most once every 5 minutes for the whole site
+  (`resetCooldownMs` in `config/index.js`).
+- In the container it also empties `/tmp` (`SCRATCH_DIR`). Only processes left running by a
+  challenge 3 shell survive it; recreating the container removes those.
+
+Logging in or out does not change the score.
 
 ## Deployment and isolation
 
@@ -112,7 +128,8 @@ To test from inside the VM, run a container on the internal network, for example
 ### Health check and nightly reset
 
 Players get a shell in the shop container (challenge 3), so it is expected to break now and then.
-Three things bring it back without anyone logging in:
+Three things bring it back without anyone logging in (players also have the
+[reset button](#playing-again-reset)):
 
 - **Docker health check** (`docker-compose.yml`): every 30 s Docker fetches `http://127.0.0.1:3000/`
   inside the container. Three failures in a row mark it `unhealthy`.
@@ -201,9 +218,9 @@ Stack: Node.js 22, Express 4, EJS, SQLite (`node:sqlite`, built into Node), expr
 | 7 | XSS | ★ | Echo Echo | done |
 | 8 | XSS | ★★ | Poisoned Review | done |
 | 9 | XSS | ★★★ | Avatar Bomb | done |
-| 10 | Broken Authentication | ★ | Weak Password | todo |
-| 11 | Broken Authentication | ★★ | Remember Me | todo |
-| 12 | Broken Authentication | ★★★ | Forged Token | todo |
+| 10 | Broken Authentication | ★ | Weak Password | done |
+| 11 | Broken Authentication | ★★ | Remember Me | done |
+| 12 | Broken Authentication | ★★★ | Forged Token | done |
 | 13 | Business Logic | ★ | Negative Shopping | todo |
 | 14 | Business Logic | ★★ | Infinite Coupon | todo |
 | 15 | Path Traversal | ★★★ | Invoice Escape | todo |

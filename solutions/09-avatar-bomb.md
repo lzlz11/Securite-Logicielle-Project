@@ -1,7 +1,7 @@
 # Challenge 9 - Avatar Bomb (XSS, hard)
 
 **Goal:** upload an avatar that runs JavaScript when it is opened.
-**Flag:** `CMCTF{svg_1s_n0t_4n_1m4g3}` (read from the `cm_secret` cookie by the SVG's script).
+**Flag:** `CMCTF{svg_1s_n0t_4n_1m4g3}` (in the `cm_secret` cookie of a moderator).
 
 ## Vulnerability
 
@@ -20,7 +20,11 @@ res.sendFile(file);
 A browser does **not** run the script when the SVG is shown inside an `<img>` tag, but it **does**
 run it when the SVG is opened directly as a page. Because the file is served same-origin as
 `image/svg+xml`, opening `/uploads/<name>` executes its script in the context of campusmart, where
-it can read the `cm_secret` cookie (which is not `HttpOnly`).
+it can read every cookie that is not `HttpOnly`.
+
+The victim is a moderator who opens every new SVG avatar (`bot/visitor.js`, a headless browser).
+The moderator has a `cm_secret` cookie that is not `HttpOnly` and holds the flag. Players never
+receive this cookie.
 
 ## Exploitation
 
@@ -33,12 +37,13 @@ it can read the `cm_secret` cookie (which is not `HttpOnly`).
    </svg>
    ```
 
-3. Open the uploaded file directly (its URL is `/uploads/<name>`, shown as your avatar on the
-   profile page). The script runs and reads `document.cookie`, which contains
-   `cm_secret=CMCTF{...}`.
+3. The moderator opens the file at once. The script runs in their browser, and the message on the
+   profile page shows what popped up: `cm_secret=CMCTF{...}`.
 
-Solve script: `node solutions/09-avatar-bomb.js [base_url]` (uploads the avatar, opens it, prints
-the flag).
+Opening `/uploads/<name>` ourselves also runs the script, but only shows our own cookies.
+`<svg xmlns="http://www.w3.org/2000/svg" onload="alert(document.cookie)"/>` works too.
+
+Solve script: `node solutions/09-avatar-bomb.js [base_url]` (uploads the avatar, prints the flag).
 
 ## Real-world reference
 
