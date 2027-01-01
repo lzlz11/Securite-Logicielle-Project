@@ -121,6 +121,27 @@ Then('the scoreboard shows {string}', async function (text) {
   assert.ok(this.page.text.includes(text), `"${text}" not found`);
 });
 
+Then('product {int} does not show {string}', async function (productId, text) {
+  const page = (await this.client.get(`/products/${productId}`)).text;
+  assert.ok(!page.includes(text), `"${text}" found on product ${productId}`);
+});
+
+// Reset of the whole site. Scenarios share one shop, so the waiting time is lifted where it is not the subject.
+async function withoutCooldown(config, action) {
+  const cooldown = config.resetCooldownMs;
+  config.resetCooldownMs = 0;
+  try { await action(); } finally { config.resetCooldownMs = cooldown; }
+}
+
+Given('the shop was just reset', async function () {
+  await withoutCooldown(this.shop.config, () => this.client.post('/score-board/reset', {}));
+});
+
+When('I reset the shop', async function () {
+  this.page = await this.client.post('/score-board/reset', {});
+  assert.equal(this.page.status, 302);
+});
+
 // Challenge 9 - Avatar Bomb
 async function uploadAvatar(client, baseUrl, svg) {
   const fd = new FormData();
