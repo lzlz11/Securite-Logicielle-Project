@@ -54,5 +54,6 @@ router.get('/admin/users', requireLogin, admin.users);
 // Hidden on purpose (challenge 0): not linked anywhere in the UI.
 router.get('/score-board', scoreboard.show);
 router.post('/score-board', scoreboard.submit);
+router.post('/score-board/reset', scoreboard.reset);
 
 module.exports = router;

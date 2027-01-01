@@ -41,4 +41,9 @@
   </tr>
   <% }) %>
 </table>
+<form class="panel" method="post" action="/score-board/reset" data-confirm="Reset the whole site for every player? Accounts, orders, reviews and all scores will be erased.">
+  <h3>Play again from the start</h3>
+  <p class="muted">Puts the whole site back to its initial state, <strong>for every player</strong>: accounts, orders, reviews, coupons, avatars and all scores. Everyone is logged out. Possible once every <%= resetMinutes %> minutes.</p>
+  <button class="btn">Reset the shop</button>
+</form>
 <%- include('partials/footer') %>

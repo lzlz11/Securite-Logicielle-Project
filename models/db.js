@@ -15,7 +15,15 @@ db.transaction = (fn) => (...args) => {
   try { const r = fn(...args); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
 };
 
+// Starts again from a new file: players can get a shell (challenge 3), so the old one may be
+// deleted or damaged, and then no SQL works on it any more.
 function reset() {
+  try { db.close(); } catch { /* already closed by a reset that failed */ }
+  for (const suffix of ['', '-journal', '-wal', '-shm']) {
+    fs.rmSync(config.dbFile + suffix, { recursive: true, force: true });
+  }
+  db.open();
+  db.exec('PRAGMA foreign_keys = ON');
   db.exec(fs.readFileSync(path.join(__dirname, '..', 'data', 'schema.sql'), 'utf8'));
   const seed = require('../data/seed');
   const insUser = db.prepare('INSERT INTO users (username, email, password, role, balance) VALUES (@username, @email, @password, @role, @balance)');

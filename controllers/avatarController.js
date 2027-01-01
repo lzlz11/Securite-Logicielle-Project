@@ -1,13 +1,12 @@
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const multer = require('multer');
 const { db } = require('../models/db');
+const config = require('../config');
 const flag = require('../config/flags');
 
 // Uploaded avatars are kept in a writable temp folder (the container is read-only except /tmp).
-const UPLOAD_DIR = path.join(os.tmpdir(), 'campusmart-uploads');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const UPLOAD_DIR = config.uploadDir;
 
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 
