@@ -30,6 +30,11 @@ When('I search for {string}', async function (term) {
   this.page = await this.client.get(`/products?q=${encodeURIComponent(term)}`);
 });
 
+When('I report the search {string} to support', async function (q) {
+  await this.client.post('/products/report', { q });
+  this.page = await this.client.get('/products?q=mug'); // the next page shows what support saw
+});
+
 When('I open {string}', async function (url) {
   this.page = await this.client.get(url);
 });
@@ -81,10 +86,6 @@ Then('the page contains {string}', function (text) {
 
 Then('the page status is {int}', function (status) {
   assert.equal(this.page.status, status);
-});
-
-Then('the loyalty cookie holds the flag of challenge {int}', function (id) {
-  assert.equal(decodeURIComponent(this.client.cookies.get('cm_loyalty') || ''), flag(id));
 });
 
 When('I post a review on product {int} that exfiltrates the admin cookie', async function (productId) {
@@ -153,7 +154,8 @@ async function uploadAvatar(client, baseUrl, svg) {
 
 When('I upload an SVG avatar with a script', async function () {
   await uploadAvatar(this.client, this.shop.url, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.cookie)</script></svg>');
-  this.avatarUrl = (await this.client.get('/profile')).text.match(/\/uploads\/[A-Za-z0-9._-]+/)[0];
+  this.page = await this.client.get('/profile');
+  this.avatarUrl = this.page.text.match(/\/uploads\/[A-Za-z0-9._-]+/)[0];
 });
 
 When('I upload a plain avatar', async function () {
@@ -166,13 +168,7 @@ Then('my avatar is served as an SVG with its script', async function () {
   assert.ok((await res.text()).includes('<script>'), 'the SVG script should be served intact');
 });
 
-Then('opening my avatar exposes the flag of challenge {int} in a cookie', async function (id) {
-  const res = await fetch(`${this.shop.url}${this.avatarUrl}`);
-  const cookie = res.headers.getSetCookie().find((x) => x.startsWith('cm_secret='));
-  assert.ok(cookie, 'cm_secret cookie should be set');
-  assert.equal(decodeURIComponent(cookie.split(';')[0].slice('cm_secret='.length)), flag(id));
-});
-
 Then('my profile shows an uploaded avatar', async function () {
-  assert.match((await this.client.get('/profile')).text, /\/uploads\//);
+  this.page = await this.client.get('/profile');
+  assert.match(this.page.text, /\/uploads\//);
 });
