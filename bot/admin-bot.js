@@ -6,7 +6,8 @@
 // document.cookie and send it back to the shop (there is no internet in the container).
 //
 // This file is server-side only. Players never receive it; they only see its effect.
-const { JSDOM, CookieJar } = require('jsdom');
+const { JSDOM } = require('jsdom');
+const openPage = require('./browser');
 const flag = require('../config/flags');
 
 // The admin bot authenticates through the login form. The shop's admin password is random,
@@ -43,27 +44,13 @@ function startBot({ baseUrl, intervalMs = 60000 }) {
   }
 
   // Render one review's HTML in the admin's browser and let any inline script run.
-  function render(id, commentHtml) {
-    const jar = new CookieJar();
-    jar.setCookieSync(`cm_flag=${flag(8)}; Path=/`, baseUrl); // visible to document.cookie
-    const dom = new JSDOM(`<!doctype html><body>${commentHtml}</body>`, {
-      url: `${baseUrl}/products/${id}`,
-      runScripts: 'dangerously',
-      cookieJar: jar,
-      beforeParse(win) {
-        // A browser sends the admin's session cookie automatically with same-origin requests.
-        const send = (input, init = {}) => {
-          const url = new URL(typeof input === 'string' ? input : input.url, baseUrl);
-          return fetch(url, { ...init, headers: { ...(init.headers || {}), Cookie: adminCookie }, redirect: 'manual' });
-        };
-        win.fetch = send;
-        win.Image = class { set src(v) { send(v).catch(() => {}); } };
-        win.XMLHttpRequest = undefined; // keep the surface small; payloads use fetch or Image
-      },
-    });
-    // Give the injected script a moment to fire its request, then tear the page down.
-    return new Promise((resolve) => setTimeout(() => { dom.window.close(); resolve(); }, 200));
-  }
+  const render = (id, commentHtml) => openPage({
+    url: `${baseUrl}/products/${id}`,
+    body: `<!doctype html><body>${commentHtml}</body>`,
+    type: 'text/html',
+    cookie: `cm_flag=${flag(8)}`, // visible to document.cookie
+    session: adminCookie,
+  });
 
   async function tick() {
     try {

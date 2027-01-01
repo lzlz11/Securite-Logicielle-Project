@@ -38,11 +38,11 @@ bash "$MAINTAIN" watchdog
 bash "$MAINTAIN" reset
 [ "$(id)" != "$before" ] && [ "$(health)" = "running healthy" ] && ok "reset recreates the shop" || fail "reset: $(health)"
 
-# What a player's shell (challenge 3) can do to /tmp, repaired by the button without a new container.
+# Even a damaged /tmp is repaired by the button, without a new container.
 before=$(id)
 docker exec "$before" sh -c 'rm -rf /tmp/* && echo junk > /tmp/junk && mkdir /tmp/campusmart.db'
 curl -s -o /dev/null -X POST "$SMOKE_URL/score-board/reset"
-[ "$(docker exec "$before" sh -c 'cd /tmp && echo *')" = "campusmart-uploads campusmart.db flag_s3rv3r.txt" ] && ok "reset button cleans /tmp" || fail "reset button: $(docker exec "$before" ls -la /tmp)"
+[ "$(docker exec "$before" sh -c 'cd /tmp && echo *')" = "campusmart-uploads campusmart.db" ] && ok "reset button cleans /tmp" || fail "reset button: $(docker exec "$before" ls -la /tmp)"
 code=$(curl -s -o /dev/null -w '%{http_code}' -d 'username=again&email=again@x.io&password=secret1' "$SMOKE_URL/register")
 [ "$code" = 302 ] && [ "$(id)" = "$before" ] && ok "the shop works after the reset button" || fail "register after the reset button: $code"
 

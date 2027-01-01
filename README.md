@@ -32,26 +32,33 @@ Challenge 3 runs shell commands, so it only works when the server runs on Linux 
 ## Playing again (reset)
 
 All players share one shop, so solved challenges leave traces: stolen flags in public reviews, used
-coupons, taken usernames, files deleted by a shell. The button **Reset the shop** at the bottom of
+coupons, taken usernames, changed avatars. The button **Reset the shop** at the bottom of
 the score board puts everything back to the initial state:
 
-- It is for **the whole site and every player**: accounts, orders, reviews, coupons, avatars, the
-  challenge 3 flag file and all scores. Everyone is logged out.
+- It is for **the whole site and every player**: accounts, orders, reviews, coupons, avatars and
+  all scores. Everyone is logged out.
 - Anyone can use it, after a confirmation, at most once every 5 minutes for the whole site
   (`resetCooldownMs` in `config/index.js`).
-- In the container it also empties `/tmp` (`SCRATCH_DIR`). Only processes left running by a
-  challenge 3 shell survive it; recreating the container removes those.
+- In the container it also empties `/tmp` (`SCRATCH_DIR`).
+
+Challenge 3 needs no reset: its container gets a clean `/tmp` and a new flag file with every command.
 
 Logging in or out does not change the score.
 
 ## Deployment and isolation
 
-The shop is vulnerable on purpose and challenge 3 gives players a shell inside the container,
-so `docker-compose.yml` locks the container down:
+The shop is vulnerable on purpose and challenge 3 gives players a shell inside a container, so
+`docker-compose.yml` locks both of its containers down:
+
+- `campusmart`: the shop, its database and the flags.
+- `admin-tools` (`tools/`): only runs the ping command of challenge 3. The shell that players get is
+  in here, next to the flag of challenge 3 and nothing else, so one challenge does not give away
+  the others. After a command its leftover processes are killed, and a frozen server is restarted
+  by the health check.
 
 | Setting | Why |
 |---|---|
-| `read_only: true` + `tmpfs: /tmp` | Code cannot be modified; the database (`DB_FILE`) and the challenge 3 flag live on the tmpfs and vanish on restart |
+| `read_only: true` + `tmpfs: /tmp` | Code cannot be modified; the database (`DB_FILE`) lives on the tmpfs and vanishes on restart |
 | `cap_drop: ALL`, `no-new-privileges` | No Linux capability, no privilege gain through setuid or file capabilities |
 | `user shop` (Dockerfile) | The app does not run as root |
 | `pids_limit`, `mem_limit`, `cpus` | A fork bomb or a heavy payload cannot take the host down |
@@ -63,6 +70,14 @@ On a server, players reach the app through a reverse proxy container that sits o
 (`service: http://campusmart:3000`) protected by Cloudflare Access. Do not open ports on
 the router. Restart the container regularly to reset the shop (stored XSS, files in `/tmp`).
 For stronger isolation, run Docker inside a dedicated virtual machine or with gVisor (`runsc`).
+
+Scripts of players also run in the headless browser of the bots (challenges 7, 8 and 9). jsdom is not
+a sandbox, so `bot/browser.js` opens every page in a process of its own that may not read the files
+of the shop (Node.js permission model).
+
+`test/isolation.sh` and `test/unit/isolation.test.js` check that no challenge gives away the flags of
+the others. **Challenge 15 must keep it that way**: its path traversal must not reach
+`config/flags.js`, the database or `/proc`.
 
 If a feature needs to write files, write them under `/tmp` (or add a `tmpfs` entry): the rest
 of the filesystem is read-only.
@@ -127,7 +142,7 @@ To test from inside the VM, run a container on the internal network, for example
 
 ### Health check and nightly reset
 
-Players get a shell in the shop container (challenge 3), so it is expected to break now and then.
+The shop runs the scripts of players (challenges 7 to 9), so it can break now and then.
 Three things bring it back without anyone logging in (players also have the
 [reset button](#playing-again-reset)):
 
@@ -193,6 +208,8 @@ and CPU limits, and cannot reach the network).
 | `app.js` | Entry point: middlewares and routes |
 | `routes/` | Map URLs to controller functions only, no logic |
 | `controllers/` | Handle requests: read input, call models, render views |
+| `bot/` | The staff that players attack: admin bot, support, moderator, and their browser |
+| `tools/` | The ping command of challenge 3 and the container it runs in |
 | `models/` | The only code that talks to the SQLite database |
 | `views/` | EJS templates (`partials/` for shared pieces) |
 | `middlewares/` | Login / admin checks, shared view variables |

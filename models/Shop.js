@@ -31,8 +31,9 @@ module.exports = {
     remove(config.serverFlagFile);
     resetDatabase();
     fs.mkdirSync(config.uploadDir, { recursive: true });
-    // CHALLENGE 3: the flag lives in a file that only command injection can read.
-    fs.writeFileSync(config.serverFlagFile, `${flag(3)}\n`);
+    // CHALLENGE 3: the flag lives in a file that only command injection can read. The admin-tools
+    // container, when there is one, writes it on its side.
+    if (!config.toolsUrl) fs.writeFileSync(config.serverFlagFile, `${flag(3)}\n`);
     hooks.forEach((fn) => fn());
   },
 };
